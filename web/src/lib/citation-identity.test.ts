@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import {
   ARXIV_BATCH,
   ARXIV_GAP_SECONDS,
@@ -461,9 +461,19 @@ describe('a request that times out is asked again, then split (#576)', () => {
     return { code, ...out, calls: arxiv.calls };
   }
 
-  it('gives an attempt 60 s and a request 25 ids (acceptance test 1)', () => {
+  it('gives every attempt 60 s, a retry among them, and a request at most 25 ids (acceptance test 1)', async () => {
     expect(TIMEOUT_MS).toBe(60_000);
     expect(ARXIV_BATCH).toBe(25);
+    // The constants alone would still pass with a literal 30 s where the
+    // signal is made, so the signal each request carries is what is checked.
+    const timeout = vi.spyOn(AbortSignal, 'timeout');
+    try {
+      const r = await check((_ids, lookup) => lookup === 1);
+      expect(r.calls.map(asked)).toEqual(['robots.txt', ids.join(','), ids.join(',')]);
+      expect(timeout.mock.calls).toEqual([[60_000], [60_000], [60_000]]);
+    } finally {
+      timeout.mockRestore();
+    }
   });
 
   it('asks a batch that timed out once more, and checks every paper in it', async () => {

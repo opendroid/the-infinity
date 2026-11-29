@@ -548,6 +548,11 @@ const namedIn = (message, batch) => {
  * comes back empty is left unchecked, never called missing, for the reason the
  * batches are balanced.
  *
+ * WHAT THAT COSTS WHEN NOTHING ANSWERS: every batch splits to single papers,
+ * and a batch of s papers is 2(2s − 1) requests. A run that reaches nothing
+ * asks about four times per paper where it used to ask once per batch — 1,900
+ * requests for 485 papers, over four hours at the spacing.
+ *
  * NOT A BATCH ARXIV IS THROTTLING. politeFetch has asked three times by the
  * time "slow down" arrives here (#408), and more requests, however small, are
  * the wrong answer to it: that batch is left unchecked, as it always was.
