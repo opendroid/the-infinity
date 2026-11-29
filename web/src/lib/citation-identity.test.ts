@@ -7,6 +7,8 @@ import { afterAll, describe, expect, it } from 'vitest';
 import {
   ARXIV_BATCH,
   ARXIV_GAP_SECONDS,
+  RETRY_BACKOFF_SECONDS,
+  TIMEOUT_MS,
   USER_AGENT,
   WARN_AT,
   arxivId,
@@ -82,7 +84,10 @@ interface Call {
  * `search`, keyed by the phrase it asked for. robots.txt answers `robots`, or
  * 404. `statuses` are answered first, in order, each with `Retry-After: 0` —
  * the header that would send a retry straight back. `fail` makes every request
- * throw, as a blocked host does.
+ * throw, as a blocked host does. `timeOut` is asked about every lookup, with
+ * its ids and its place among the lookups from 1, and true makes that one
+ * reject the way fetch does when `AbortSignal.timeout` fires — at once, on the
+ * fake clock, so the gaps measured are only the waits the check itself adds.
  */
 function fakeArxiv(
   opts: {
@@ -95,10 +100,12 @@ function fakeArxiv(
     robots?: string;
     statuses?: number[];
     fail?: Error;
+    timeOut?: (ids: string[], lookup: number) => boolean;
   } = {},
 ) {
   let now = 0;
   let lookups = 0;
+  let asked = 0;
   const calls: Call[] = [];
   const statuses = [...(opts.statuses ?? [])];
   const answer = (status: number, body: string, retryAfter: string | null = null) => ({
@@ -120,6 +127,8 @@ function fakeArxiv(
       return answer(200, feed(opts.search?.[phrase] ?? []));
     }
     const ids = list.split(',');
+    asked += 1;
+    if (opts.timeOut?.(ids, asked)) throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
     const bad = ids.find((id) => opts.malformed?.includes(id));
     if (opts.refuseWith !== undefined) return answer(opts.refusalStatus ?? 200, errorFeed(opts.refuseWith));
     if (bad !== undefined) return answer(opts.refusalStatus ?? 200, errorFeed(`incorrect id format for ${bad}`));
@@ -347,7 +356,7 @@ describe('arxivId and paperKey name one paper however it is spelled', () => {
 });
 
 describe('the requests arXiv receives (#558, acceptance test 4)', () => {
-  // 250 papers make three lookups. Every fiftieth stored title is wrong, so
+  // 250 papers make ten lookups. Every fiftieth stored title is wrong, so
   // title searches run too and the spacing covers every kind of request.
   const ids = Array.from({ length: 250 }, (_, i) => `2401.${String(i).padStart(5, '0')}`);
   const held = Object.fromEntries(ids.map((id, i) => [id, `Paper number ${i}`]));
@@ -361,29 +370,34 @@ describe('the requests arXiv receives (#558, acceptance test 4)', () => {
     return { calls: arxiv.calls, code };
   }
 
-  it('asks for at most 100 ids a request, and for as many results as ids', async () => {
+  it('asks for at most 25 ids a request, and for as many results as ids', async () => {
     const { calls, code } = await run();
     expect(code).toBe(1);
     const asked = lookupsIn(calls).map((c) => new URL(c.url).searchParams);
-    expect(asked).toHaveLength(3);
+    expect(asked).toHaveLength(10);
     for (const q of asked) {
       const batch = q.get('id_list')!.split(',');
-      expect(batch.length).toBeLessThanOrEqual(100);
+      expect(batch.length).toBeLessThanOrEqual(25);
       // The API stops at ten results unless told otherwise.
       expect(q.get('max_results')).toBe(String(batch.length));
     }
     expect(asked.flatMap((q) => q.get('id_list')!.split(',')).sort()).toEqual([...ids].sort());
-    expect(ARXIV_BATCH).toBe(100);
+    expect(ARXIV_BATCH).toBe(25);
   });
 
-  it('balances the batches, so no paper is left to a request of its own', async () => {
-    // 201 papers: three lookups of 67, never two of 100 and one of 1.
-    const many = Array.from({ length: 201 }, (_, i) => cite(`n${i}`, `arXiv:2401.${String(i).padStart(5, '0')}`, `P ${i}`));
+  it.each([
+    [51, 3, 17],
+    // The corpus today: never nineteen of 25 and one of 10.
+    [485, 20, 24],
+    // The old cut, ceil(n / ceil(n / 25)), made this twenty-four of 25 and one of 1.
+    [601, 25, 24],
+  ])('balances %i papers as %i lookups of %i or one more, so none is left to a request of its own', async (n, lookups, smallest) => {
+    const many = Array.from({ length: n }, (_, i) => cite(`n${i}`, `arXiv:2401.${String(i).padStart(5, '0')}`, `P ${i}`));
     const arxiv = fakeArxiv({ held: Object.fromEntries(many.map((c) => [c.ref.slice(6), c.title])) });
     expect(await identityCheck(many, { fetchImpl: arxiv.fetchImpl, sleep: arxiv.sleep, ...capture().io })).toBe(0);
-    expect(lookupsIn(arxiv.calls).map((c) => new URL(c.url).searchParams.get('id_list')!.split(',').length)).toEqual([
-      67, 67, 67,
-    ]);
+    const sizes = lookupsIn(arxiv.calls).map((c) => new URL(c.url).searchParams.get('id_list')!.split(',').length);
+    expect(sizes).toHaveLength(lookups);
+    expect(new Set(sizes)).toEqual(new Set(smallest * lookups === n ? [smallest] : [smallest, smallest + 1]));
   });
 
   it('leaves at least 3 s between requests — robots.txt, lookups and searches alike', async () => {
@@ -423,6 +437,121 @@ describe('the requests arXiv receives (#558, acceptance test 4)', () => {
     expect(code).toBe(0);
     expect(arxiv.calls).toHaveLength(3);
     expect(gaps(arxiv.calls)).toEqual([3000, 3000]);
+  });
+});
+
+describe('a request that times out is asked again, then split (#576)', () => {
+  // The first real run (links run 46116024529) lost 310 citations to answers
+  // that overran the timeout, because one timeout cost a whole batch. Eight
+  // papers make one batch here, and each holds its own title.
+  const ids = Array.from({ length: 8 }, (_, i) => `2402.${String(i).padStart(5, '0')}`);
+  const held = Object.fromEntries(ids.map((id, i) => [id, `Paper number ${i}`]));
+  const citations = ids.map((id, i) => cite(`node-${i}`, `arXiv:${id}`, `Paper number ${i}`));
+  const [a, b, c, d] = ids as [string, string, string, string];
+  const timedOut = 'could not reach export.arxiv.org (The operation was aborted due to timeout)';
+
+  /** What a request asked for: robots.txt, an id list, or a title search. */
+  const asked = (call: Call) =>
+    call.url.endsWith('/robots.txt') ? 'robots.txt' : (new URL(call.url).searchParams.get('id_list') ?? 'title search');
+
+  async function check(timeOut: (ids: string[], lookup: number) => boolean, cs: Citation[] = citations) {
+    const arxiv = fakeArxiv({ held, timeOut });
+    const out = capture();
+    const code = await identityCheck(cs, { fetchImpl: arxiv.fetchImpl, sleep: arxiv.sleep, ...out.io });
+    return { code, ...out, calls: arxiv.calls };
+  }
+
+  it('gives an attempt 60 s and a request 25 ids (acceptance test 1)', () => {
+    expect(TIMEOUT_MS).toBe(60_000);
+    expect(ARXIV_BATCH).toBe(25);
+  });
+
+  it('asks a batch that timed out once more, and checks every paper in it', async () => {
+    const r = await check((_ids, lookup) => lookup === 1);
+    expect(r.code).toBe(0);
+    // The same request again, not a half of it, and not given up on.
+    expect(lookupsIn(r.calls).map(asked)).toEqual([ids.join(','), ids.join(',')]);
+    expect(r.out).toEqual(["✓ 8 citation(s) across 8 paper(s) carry arXiv's own title"]);
+    expect(r.err).toEqual([]);
+  });
+
+  it('splits a batch that always times out down to single papers, each left unchecked with the error', async () => {
+    const r = await check(() => true, citations.slice(0, 4));
+    expect(r.code).toBe(2);
+    // Every piece asked twice, halves before the papers in them.
+    expect(lookupsIn(r.calls).map(asked)).toEqual([
+      `${a},${b},${c},${d}`,
+      `${a},${b},${c},${d}`,
+      `${a},${b}`,
+      `${a},${b}`,
+      a,
+      a,
+      b,
+      b,
+      `${c},${d}`,
+      `${c},${d}`,
+      c,
+      c,
+      d,
+      d,
+    ]);
+    const report = r.err.join('\n');
+    expect(report).toContain('4 citation(s) NOT checked for identity');
+    expect(report).toContain(`  4 citation(s): ${timedOut} — asked on its own, twice`);
+    expect(r.all()).not.toContain('✓');
+    expect(r.all()).not.toContain('✗');
+  });
+
+  it('leaves only the paper whose own request always times out unchecked', async () => {
+    // Any request holding the sixth paper times out; the other seven answer
+    // once a split has taken them away from it.
+    const slow = ids[5]!;
+    const r = await check((list) => list.includes(slow));
+    expect(r.code).toBe(2);
+    expect(r.err.join('\n')).toContain(`\n1 citation(s) NOT checked for identity:\n  1 citation(s): ${timedOut} — asked on its own, twice\n`);
+    expect(lookupsIn(r.calls).filter((call) => asked(call) === slow)).toHaveLength(2);
+    // Nothing warned, nothing failed: the seven were compared and passed.
+    expect(r.out).toEqual([]);
+    expect(r.all()).not.toContain('✗');
+  });
+
+  it('leaves at least 3 s before every request, and 10 s more before a retry', async () => {
+    // b's request always times out, and c's stored title is wrong, so a title
+    // search follows the lookups: every kind of request, retries among them.
+    const r = await check(
+      (list) => list.includes(b),
+      [citations[0]!, citations[1]!, cite('node-2', `arXiv:${c}`, 'Something else entirely')],
+    );
+    expect(r.code).toBe(1);
+    expect(r.calls.map(asked)).toEqual([
+      'robots.txt',
+      `${a},${b},${c}`,
+      `${a},${b},${c}`,
+      `${a},${b}`,
+      `${a},${b}`,
+      a,
+      b,
+      b,
+      c,
+      'title search',
+    ]);
+    // A retry waits the gap and the backoff; everything else, the gap.
+    const retry = (ARXIV_GAP_SECONDS + RETRY_BACKOFF_SECONDS) * 1000;
+    expect(gaps(r.calls)).toEqual([3000, retry, 3000, retry, 3000, 3000, retry, 3000, 3000]);
+    expect(RETRY_BACKOFF_SECONDS).toBeGreaterThanOrEqual(10);
+  });
+
+  it('neither retries nor splits a batch arXiv is still throttling', async () => {
+    // politeFetch has asked three times by then (#408), and a fourth request
+    // of any size would be answered here — so the count is the claim.
+    const arxiv = fakeArxiv({ held, statuses: [503, 503, 503] });
+    const out = capture();
+    const code = await identityCheck(citations.slice(0, 4), { fetchImpl: arxiv.fetchImpl, sleep: arxiv.sleep, ...out.io });
+    expect(code).toBe(2);
+    expect(lookupsIn(arxiv.calls)).toHaveLength(3);
+    expect(out.err.join('\n')).toContain(
+      '  4 citation(s): export.arxiv.org still asked us to slow down after retrying (HTTP 503)\n',
+    );
   });
 });
 
@@ -625,6 +754,10 @@ describe('the command line (#558, acceptance test 1)', () => {
   // once and records what it was asked to wait. So each run reaches nothing
   // and spends no time, and the record says what it would have done.
   //
+  // AT ONCE MEANS setImmediate, NOT A ZERO TIMEOUT. Node holds a timer for a
+  // millisecond at least, and since #576 a run that reaches nothing waits
+  // thousands of times — three seconds of this suite, spent on nothing.
+  //
   // THE RECORD GOES TO A FILE, NOT STDERR. Five hundred lines fill a pipe, and
   // process.exit() then drops what is still queued — the script's own last
   // line with it, which made this flaky until it was written down here.
@@ -640,8 +773,7 @@ describe('the command line (#558, acceptance test 1)', () => {
       "import { appendFileSync, readdirSync, readFileSync } from 'node:fs';",
       "import { join } from 'node:path';",
       "const say = (line) => appendFileSync(process.env.STUB_LOG, line + '\\n');",
-      'const timer = globalThis.setTimeout;',
-      "globalThis.setTimeout = (fn, ms, ...rest) => { say('wait ' + ms); return timer(fn, 0, ...rest); };",
+      "globalThis.setTimeout = (fn, ms, ...rest) => { say('wait ' + ms); return setImmediate(fn, ...rest); };",
       "const nodes = join(process.cwd(), '..', 'content', 'nodes');",
       'const held = new Map();',
       "for (const f of readdirSync(nodes).filter((f) => f.endsWith('.json'))) {",
@@ -702,12 +834,25 @@ describe('the command line (#558, acceptance test 1)', () => {
     expect(r.stdout).not.toContain('✓');
     expect(r.fetches[0]).toBe(`https://export.arxiv.org/robots.txt ${JSON.stringify(USER_AGENT)}`);
     const lookups = r.fetches.slice(1);
-    expect(lookups).toHaveLength(5);
     for (const f of lookups) {
       expect(f).toMatch(/^https:\/\/export\.arxiv\.org\/api\/query\?id_list=/);
       expect(f.endsWith(JSON.stringify(USER_AGENT))).toBe(true);
     }
-    expect(r.waits).toHaveLength(5);
+    // NOTHING ANSWERS, SO EVERY BATCH IS SPLIT DOWN TO SINGLE PAPERS (#576),
+    // each piece asked twice: a batch of s papers is 2s − 1 pieces. Counted
+    // here, on the real corpus, because it is the price of the split — paid in
+    // full when arXiv cannot be reached at all, at three seconds a request and
+    // ten more before every retry.
+    const papers = new Set(
+      readCitations()
+        .map((cited: Citation) => arxivId(cited.ref))
+        .filter((id: string | null): id is string => id !== null)
+        .map(paperKey),
+    ).size;
+    const pieces = 2 * papers - Math.ceil(papers / ARXIV_BATCH);
+    expect(lookups).toHaveLength(2 * pieces);
+    expect(r.waits).toHaveLength(2 * pieces + pieces);
+    expect(r.waits.filter((ms) => ms === RETRY_BACKOFF_SECONDS * 1000)).toHaveLength(pieces);
     expect(r.waits.every((ms) => ms >= 3000)).toBe(true);
   });
 
