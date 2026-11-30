@@ -158,7 +158,7 @@ async function resolves(url) {
  *
  * Is the paper at this id the paper this node names? The export API answers
  * with the title arXiv holds for each id, a batch of ids to a request, so the
- * whole corpus is a handful of requests where the sweep above is 485.
+ * whole corpus is twenty requests where the sweep above is 485.
  *
  * NETWORK ONLY, AND NEVER ON A PULL REQUEST (ADR-0020's addendum). Like the
  * sweep it reaches a third party, which is the reason a gate fails for causes
@@ -170,8 +170,14 @@ async function resolves(url) {
 /** The export API, which answers in Atom: one `<entry>` per paper. */
 export const ARXIV_API = 'https://export.arxiv.org/api/query';
 
-/** Ids per request, at most — #558's figure, which makes 485 papers five requests. */
-export const ARXIV_BATCH = 100;
+/**
+ * Ids per request, at most (#576). #558 sent a hundred, and its first real run,
+ * links run 46116024529, lost 310 citations to that: a ~97-paper answer from a
+ * slow export API overran the timeout, and one timeout cost every paper in its
+ * request. A quarter of the ids is a quarter of the answer, for twenty requests
+ * where there were five — about a minute of spacing.
+ */
+export const ARXIV_BATCH = 25;
 
 /**
  * Seconds between requests, as a FLOOR: the API manual asks clients to "play
@@ -190,15 +196,28 @@ export const WARN_AT = 0.9;
 /**
  * Tries at a batch whose answer holds none of its papers. An empty page is the
  * API's known flaky answer — other clients retry it — and three of them in a
- * row is the service, not a verdict on a hundred titles.
+ * row is the service, not a verdict on a batch of titles.
  */
 const EMPTY_TRIES = 3;
 
 /** How many results a title search reads for an exact match. */
 const SEARCH_RESULTS = 25;
 
-/** Per attempt. A hundred-paper answer is a few hundred kilobytes. */
-const TIMEOUT_MS = 30_000;
+/**
+ * Per attempt (#576). #558 allowed 30 s for a hundred-paper answer, and the
+ * first real run overran it. This is double, for an answer a quarter of that
+ * size: the margin is both changes together. An attempt that overruns even this
+ * is asked again and then split (`lookUp`) rather than costing every paper in
+ * it the check.
+ */
+export const TIMEOUT_MS = 60_000;
+
+/**
+ * Seconds a batch waits before its one retry, ON TOP OF the gap (#576). The
+ * request it retries met a service that could not answer it, and three seconds
+ * later is too soon to expect that to have changed.
+ */
+export const RETRY_BACKOFF_SECONDS = 10;
 
 /** Resolves after `ms`, on the global timer — which a test can run instantly. */
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -442,9 +461,13 @@ export function feedError(xml) {
  * spacing the fetch it retries through keeps the gap true of the requests arXiv
  * actually receives.
  *
+ * A BACKOFF IS ON TOP OF THE GAP, NEVER INSTEAD OF IT (#576). A caller asking
+ * again after a failure passes `backoffMs`, waited before the request; the gap
+ * is still waited inside it, so the floor holds for a retry like anything else.
+ *
  * An answer is `titles` and `refusal` — arXiv's error message, which may come
  * with a 4xx — or `error`, for the network and the service: no answer, a 5xx,
- * still throttled after retrying.
+ * still throttled after retrying. That last one alone carries `throttled`.
  *
  * @param {IdentityOptions} opts
  */
@@ -471,9 +494,10 @@ function arxivClient({ fetchImpl = fetch, sleep = wait }) {
   };
   let policy = null;
 
-  return async (url) => {
+  return async (url, { backoffMs = 0 } = {}) => {
     policy ??= readPolicy();
     await policy;
+    if (backoffMs > 0) await sleep(backoffMs);
     try {
       const res = await politeFetch(url, {}, { fetchImpl: spaced, sleep });
       const refusable = res.status >= 400 && res.status < 500 && !THROTTLED.has(res.status);
@@ -482,11 +506,13 @@ function arxivClient({ fetchImpl = fetch, sleep = wait }) {
         const refusal = feedError(xml);
         if (res.ok || refusal !== null) return { titles: parseFeed(xml), refusal };
       }
-      return {
-        error: THROTTLED.has(res.status)
-          ? `${hostOf(url)} still asked us to slow down after retrying (HTTP ${res.status})`
-          : `${hostOf(url)} answered HTTP ${res.status}`,
-      };
+      if (THROTTLED.has(res.status)) {
+        return {
+          error: `${hostOf(url)} still asked us to slow down after retrying (HTTP ${res.status})`,
+          throttled: true,
+        };
+      }
+      return { error: `${hostOf(url)} answered HTTP ${res.status}` };
     } catch (err) {
       return { error: `could not reach ${hostOf(url)} (${err instanceof Error ? err.message : String(err)})` };
     }
@@ -502,15 +528,34 @@ const namedIn = (message, batch) => {
 /**
  * Every paper's title from arXiv, or why there is none (#558).
  *
- * BALANCED BATCHES, at most ARXIV_BATCH each: 485 papers go as five of 97,
- * not four of 100 and one of 85, so no paper is left in a request of its own
- * unless the corpus is one paper — the one request where "arXiv returned
- * nothing" cannot tell a missing paper from a flaky page.
+ * BALANCED BATCHES, at most ARXIV_BATCH each, cut so no two differ by more than
+ * one paper: 485 papers go as twenty requests of 24 or 25, not nineteen of 25
+ * and one of 10, so no paper starts out in a request of its own unless the
+ * corpus is one paper — the one request where "arXiv returned nothing" cannot
+ * tell a missing paper from a flaky page. Cut the way ceil(n / ceil(n / 25))
+ * used to cut them, 601 papers would go as twenty-four of 25 and one of 1.
  *
  * A REFUSAL NAMES ITS ID, and the batch goes again without it, so one
- * malformed id costs one paper a verdict rather than a hundred their check. A
+ * malformed id costs one paper a verdict rather than its batch their check. A
  * refusal that names none of the batch leaves the batch unchecked, quoting
  * arXiv, rather than guessing which id it meant.
+ *
+ * A REQUEST THAT TIMES OUT OR ERRORS IS ASKED ONCE MORE, after the backoff, and
+ * a batch that fails both times is split in half, each half asked the same way
+ * (#576). So a slow answer costs a retry rather than a batch its check, and the
+ * only paper left unchecked this way is one that failed twice on its own. A
+ * split is also how a paper comes to be asked alone after all: one alone that
+ * comes back empty is left unchecked, never called missing, for the reason the
+ * batches are balanced.
+ *
+ * WHAT THAT COSTS WHEN NOTHING ANSWERS: every batch splits to single papers,
+ * and a batch of s papers is 2(2s − 1) requests. A run that reaches nothing
+ * asks about four times per paper where it used to ask once per batch — 1,900
+ * requests for 485 papers, over four hours at the spacing.
+ *
+ * NOT A BATCH ARXIV IS THROTTLING. politeFetch has asked three times by the
+ * time "slow down" arrives here (#408), and more requests, however small, are
+ * the wrong answer to it: that batch is left unchecked, as it always was.
  *
  * @returns {Promise<{ titles: Map<string, string | null>, refused: Map<string, string>, unchecked: Map<string, string> }>}
  */
@@ -518,24 +563,45 @@ async function lookUp(ids, ask) {
   const titles = new Map();
   const refused = new Map();
   const unchecked = new Map();
-  const per = Math.ceil(ids.length / Math.ceil(ids.length / ARXIV_BATCH));
-  for (let i = 0; i < ids.length; i += per) {
-    let batch = ids.slice(i, i + per);
+
+  /** Asks for `asked` until every id in it has a title or a reason it has none. */
+  const settle = async (asked) => {
+    let batch = asked;
     let empty = 0;
+    let failures = 0;
+    let backoffMs = 0;
     const leave = (why) => batch.forEach((id) => unchecked.set(paperKey(id), why));
     while (batch.length > 0) {
       // max_results goes with every id_list: the API stops at ten results
-      // unless told otherwise, which would leave ninety papers a batch absent.
-      const answer = await ask(`${ARXIV_API}?id_list=${batch.join(',')}&start=0&max_results=${batch.length}`);
+      // unless told otherwise, which would leave the rest of a batch absent.
+      const answer = await ask(`${ARXIV_API}?id_list=${batch.join(',')}&start=0&max_results=${batch.length}`, {
+        backoffMs,
+      });
+      backoffMs = 0;
       if (answer.error !== undefined) {
-        leave(answer.error);
-        break;
+        if (answer.throttled === true) {
+          leave(answer.error);
+          return;
+        }
+        failures += 1;
+        if (failures === 1) {
+          backoffMs = RETRY_BACKOFF_SECONDS * 1000;
+          continue;
+        }
+        if (batch.length === 1) {
+          leave(`${answer.error} — asked on its own, twice`);
+          return;
+        }
+        const half = Math.ceil(batch.length / 2);
+        await settle(batch.slice(0, half));
+        await settle(batch.slice(half));
+        return;
       }
       if (answer.refusal !== null) {
         const named = namedIn(answer.refusal, batch);
         if (named.length === 0) {
           leave(`arXiv refused the request — "${answer.refusal}" — and one bad id refuses every paper asked with it`);
-          break;
+          return;
         }
         named.forEach((id) => refused.set(paperKey(id), answer.refusal));
         batch = batch.filter((id) => !named.includes(id));
@@ -544,13 +610,18 @@ async function lookUp(ids, ask) {
       const papers = batch.map(paperKey);
       if (papers.some((p) => answer.titles.has(p))) {
         papers.forEach((p) => titles.set(p, answer.titles.get(p) ?? null));
-        break;
+        return;
       }
       empty += 1;
       if (empty < EMPTY_TRIES) continue;
       leave(`${EMPTY_TRIES} answers in a row held none of the ${batch.length} paper(s) asked for — the service, not a verdict`);
-      break;
+      return;
     }
+  };
+
+  const count = Math.ceil(ids.length / ARXIV_BATCH);
+  for (let b = 0; b < count; b += 1) {
+    await settle(ids.slice(Math.floor((b * ids.length) / count), Math.floor(((b + 1) * ids.length) / count)));
   }
   return { titles, refused, unchecked };
 }
