@@ -387,6 +387,22 @@ describe('a host refusing every request is not that many dead pages (#577)', () 
     expect(refusingHosts(results)).toEqual([]);
     expect(sorted(results).real).toEqual([adam, index]);
   });
+
+  it('counts a page that got no response as not answering 403, so the 403s beside it stay dead', () => {
+    // #577's first acceptance test read as written: EVERY page answered 403.
+    // Whether a timeout should cancel a refusal is a question on the pull
+    // request; if the answer changes, this is the test that changes with it.
+    const extra = 'https://d2l.ai/chapter_optimization/sgd.html';
+    const results = verdicts([
+      [adam, { ok: false, status: 403 }],
+      [index, { ok: false, status: 403 }],
+      [extra, { ok: false, status: 0 }],
+    ]);
+    expect(refusingHosts(results)).toEqual([]);
+    const { blocked, real } = sorted(results);
+    expect(real).toEqual([adam, index]);
+    expect(blocked).toEqual([extra]);
+  });
 });
 
 /**
@@ -399,10 +415,12 @@ describe('a host refusing every request is not that many dead pages (#577)', () 
  * 404; every timer fires at once. So nothing here reaches anything, and the
  * 429 retries cost no time.
  *
- * The fixture has one host per rule: d2l.ai with two pages, the host that
- * refuses; distill.pub with ONE page that two concepts share, so a lone 403
- * stays dead and the count is pages rather than entries; jalammar with three
- * pages, a host that answers; and colah with one page that can really go.
+ * The fixture has one host per rule, and two of them have more entries than
+ * pages, because the rule counts pages: d2l.ai with two pages carrying three
+ * entries, the host that refuses; distill.pub with ONE page that two concepts
+ * share, so a lone 403 stays dead however many concepts point at it; jalammar
+ * with three pages, a host that answers; and colah with one page that can
+ * really go.
  */
 describe('the command line, against a host refusing every request (#577)', () => {
   const dir = mkdtempSync(join(tmpdir(), 'explainers-refused-'));
@@ -454,6 +472,7 @@ describe('the command line, against a host refusing every request (#577)', () =>
 
   const read = (url: string, title: string) => ({ kind: 'read', scope: 'concept', title, author: 'Fixture', url });
   const shared = read(distill, 'Attention and Augmented Recurrent Neural Networks');
+  const book = read(index, 'Dive into Deep Learning');
   const corpus = join(dir, 'corpus');
   mkdirSync(join(corpus, 'content', 'nodes'), { recursive: true });
   mkdirSync(join(corpus, 'web'));
@@ -463,7 +482,7 @@ describe('the command line, against a host refusing every request (#577)', () =>
       id: 'fixture-a',
       explainers: [
         read(adam, 'Adam'),
-        read(index, 'Dive into Deep Learning'),
+        book,
         shared,
         read(transformer, 'The Illustrated Transformer'),
         read(bert, 'The Illustrated BERT'),
@@ -474,7 +493,7 @@ describe('the command line, against a host refusing every request (#577)', () =>
   );
   writeFileSync(
     join(corpus, 'content', 'nodes', 'fixture-b.json'),
-    JSON.stringify({ id: 'fixture-b', explainers: [shared] }),
+    JSON.stringify({ id: 'fixture-b', explainers: [shared, book] }),
   );
 
   // The script resolves /content from the working directory, as `npm run`
@@ -489,19 +508,33 @@ describe('the command line, against a host refusing every request (#577)', () =>
     });
   const fixture = (stubs?: Record<string, string>) => run(join(corpus, 'web'), stubs);
 
+  // The unverified section's heading and list, up to the blank line that ends
+  // it — so "in the same section" is asserted, not merely "somewhere after".
+  const unverified = (stderr: string) => {
+    const lines = stderr.split('\n');
+    const at = lines.findIndex((line) => / page\(s\) were declined by their host and NOT verified:$/.test(line));
+    if (at === -1) return [];
+    const end = lines.indexOf('', at);
+    return lines.slice(at, end === -1 ? undefined : end);
+  };
+
   it('verifies the whole fixture when nothing refuses — so a failure below is the rule, not the harness', () => {
     const r = fixture();
     expect(r.status).toBe(0);
-    expect(r.stdout).toContain('✓ 8 explainer(s) across 7 page(s) verified by title');
+    expect(r.stdout).toContain('✓ 9 explainer(s) across 7 page(s) verified by title');
   });
 
   it('exits 2 for a refusing host alone, naming it once in the unverified section', () => {
     const r = fixture({ STUB_403: 'd2l.ai' });
     expect(r.status).toBe(2);
-    expect(r.stderr).toContain('\n  d2l.ai refused all 2 requests (HTTP 403) — unverified, not dead\n');
+    expect(unverified(r.stderr)).toEqual([
+      '2 page(s) were declined by their host and NOT verified:',
+      '  d2l.ai refused all 2 requests (HTTP 403) — unverified, not dead',
+    ]);
     // Once: the host, never its pages one by one.
     expect(r.stderr.match(/d2l\.ai/g)).toHaveLength(1);
-    expect(r.stderr).toContain('5 of 7 page(s) verified; 2 explainer(s) went unverified.');
+    // Pages in the refusal, entries in the blast radius: 2 pages carry 3.
+    expect(r.stderr).toContain('5 of 7 page(s) verified; 3 explainer(s) went unverified.');
     expect(r.stderr).not.toContain('✗');
     expect(r.stdout).not.toContain('✓');
   });
@@ -509,9 +542,11 @@ describe('the command line, against a host refusing every request (#577)', () =>
   it('reports the refusal in the same section as a 429', () => {
     const r = fixture({ STUB_403: 'd2l.ai', STUB_429: transformer });
     expect(r.status).toBe(2);
-    const section = r.stderr.slice(r.stderr.indexOf('3 page(s) were declined by their host and NOT verified:'));
-    expect(section).toContain('d2l.ai refused all 2 requests (HTTP 403) — unverified, not dead');
-    expect(section).toContain(`${transformer} — HTTP 429, after retrying`);
+    expect(unverified(r.stderr)).toEqual([
+      '3 page(s) were declined by their host and NOT verified:',
+      '  d2l.ai refused all 2 requests (HTTP 403) — unverified, not dead',
+      `  ${transformer} — HTTP 429, after retrying`,
+    ]);
   });
 
   it('exits 1 when a page is really gone, and still reports the refusal as unverified', () => {
@@ -537,19 +572,30 @@ describe('the command line, against a host refusing every request (#577)', () =>
     expect(r.stderr).not.toContain('refused all');
   });
 
-  it('replays the links run of 28 Nov on the real corpus: d2l.ai refused, not its pages dead', () => {
+  it('replays the links run of 28 Nov on the real corpus: a whole host refused, not its pages dead', () => {
+    // The host with the most `read` pages, which today is d2l.ai — 46 pages
+    // carrying 134 explainers, the run itself. Chosen by size rather than by
+    // name, so a later content PR that replaces d2l.ai's explainers does not
+    // fail a web test.
     const explainers = readExplainers();
-    const d2l = explainers.filter((e) => hostOf(e.url) === 'd2l.ai');
-    const d2lPages = new Set(d2l.map((e) => e.url)).size;
+    const pagesOn = (host: string) => new Set(explainers.filter((e) => hostOf(e.url) === host).map((e) => e.url));
+    const largest = [...new Set(explainers.filter((e) => e.kind === 'read').map((e) => hostOf(e.url)))].reduce(
+      (a, b) => (pagesOn(b).size > pagesOn(a).size ? b : a),
+    );
+    const pages = pagesOn(largest).size;
+    const entries = explainers.filter((e) => hostOf(e.url) === largest).length;
     const allPages = new Set(explainers.map((e) => e.url)).size;
     // The rule's own minimum. Below it this replay would prove nothing.
-    expect(d2lPages).toBeGreaterThanOrEqual(2);
+    expect(pages).toBeGreaterThanOrEqual(2);
 
-    const r = run(process.cwd(), { STUB_403: 'd2l.ai' });
+    const r = run(process.cwd(), { STUB_403: largest });
     expect(r.status).toBe(2);
-    expect(r.stderr).toContain(`d2l.ai refused all ${d2lPages} requests (HTTP 403) — unverified, not dead`);
+    expect(unverified(r.stderr)).toEqual([
+      `${pages} page(s) were declined by their host and NOT verified:`,
+      `  ${largest} refused all ${pages} requests (HTTP 403) — unverified, not dead`,
+    ]);
     expect(r.stderr).toContain(
-      `${allPages - d2lPages} of ${allPages} page(s) verified; ${d2l.length} explainer(s) went unverified.`,
+      `${allPages - pages} of ${allPages} page(s) verified; ${entries} explainer(s) went unverified.`,
     );
     expect(r.stderr).not.toContain('✗');
   });
