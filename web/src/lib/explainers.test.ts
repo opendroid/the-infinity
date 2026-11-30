@@ -1,6 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { afterAll, describe, expect, it } from 'vitest';
 import {
+  markRefusals,
   readExplainers,
+  refusingHosts,
   sortFailures,
   structuralProblems,
   verifyRead,
@@ -308,5 +315,288 @@ describe('sortFailures separates the network, the host, and the page', () => {
   it('does not report a success as any kind of failure', () => {
     const { blocked, throttled, unverifiable, real } = sortFailures(['a'], results);
     expect([...blocked, ...throttled, ...unverifiable, ...real]).toEqual([]);
+  });
+});
+
+/**
+ * A host refusing every request is one refusal, not that many dead pages (#577).
+ *
+ * The links run of 28 Nov 2026 reported 46 d2l.ai pages as dead — every one
+ * HTTP 403, index.html among them, while each loaded for a reader. The rule has
+ * two limits, and each is pinned from the side that would break it: a lone 403
+ * stays dead, and so does a 403 on a host whose other pages answer.
+ */
+describe('a host refusing every request is not that many dead pages (#577)', () => {
+  type Verdict = { ok: boolean; status: number; throttled?: boolean };
+  const verdicts = (entries: [string, Verdict][]) => new Map<string, Verdict>(entries);
+  const sorted = (results: Map<string, Verdict>) =>
+    sortFailures([...results.keys()], markRefusals(results, refusingHosts(results)));
+
+  const adam = 'https://d2l.ai/chapter_optimization/adam.html';
+  const index = 'https://d2l.ai/index.html';
+  const transformer = 'https://jalammar.github.io/illustrated-transformer/';
+  const bert = 'https://jalammar.github.io/illustrated-bert/';
+  const gpt2 = 'https://jalammar.github.io/illustrated-gpt2/';
+
+  it('reads two pages on one host, both 403, as the host refusing — unverified, never dead', () => {
+    const results = verdicts([
+      [adam, { ok: false, status: 403 }],
+      [index, { ok: false, status: 403 }],
+      [transformer, { ok: true, status: 200 }],
+    ]);
+    expect(refusingHosts(results)).toEqual([{ host: 'd2l.ai', urls: [adam, index], status: 403 }]);
+    const { throttled, real } = sorted(results);
+    expect(throttled).toEqual([adam, index]);
+    expect(real).toEqual([]);
+  });
+
+  it('carries the refusal on the existing throttled flag, and leaves the fetched verdicts alone', () => {
+    const results = verdicts([
+      [adam, { ok: false, status: 403 }],
+      [index, { ok: false, status: 403 }],
+    ]);
+    const marked = markRefusals(results, refusingHosts(results));
+    expect(marked.get(adam)).toEqual({ ok: false, status: 403, throttled: true });
+    expect(results.get(adam)?.throttled).toBeUndefined();
+  });
+
+  it('keeps a lone 403 dead — one page cannot tell a refusal from a page gone', () => {
+    const lone = 'https://distill.pub/2016/augmented-rnns/';
+    const results = verdicts([[lone, { ok: false, status: 403 }]]);
+    expect(refusingHosts(results)).toEqual([]);
+    expect(sorted(results).real).toEqual([lone]);
+  });
+
+  it('keeps each 403 dead on a host whose other pages answer', () => {
+    const results = verdicts([
+      [transformer, { ok: false, status: 403 }],
+      [bert, { ok: true, status: 200 }],
+      [gpt2, { ok: false, status: 403 }],
+    ]);
+    expect(refusingHosts(results)).toEqual([]);
+    const { throttled, real } = sorted(results);
+    expect(real).toEqual([transformer, gpt2]);
+    expect(throttled).toEqual([]);
+  });
+
+  it('asks for every page to answer 403, not most of them — a 404 beside them keeps them dead', () => {
+    const results = verdicts([
+      [adam, { ok: false, status: 403 }],
+      [index, { ok: false, status: 404 }],
+    ]);
+    expect(refusingHosts(results)).toEqual([]);
+    expect(sorted(results).real).toEqual([adam, index]);
+  });
+
+  it('counts a page that got no response as not answering 403, so the 403s beside it stay dead', () => {
+    // #577's first acceptance test read as written: EVERY page answered 403.
+    // Whether a timeout should cancel a refusal is a question on the pull
+    // request; if the answer changes, this is the test that changes with it.
+    const extra = 'https://d2l.ai/chapter_optimization/sgd.html';
+    const results = verdicts([
+      [adam, { ok: false, status: 403 }],
+      [index, { ok: false, status: 403 }],
+      [extra, { ok: false, status: 0 }],
+    ]);
+    expect(refusingHosts(results)).toEqual([]);
+    const { blocked, real } = sorted(results);
+    expect(real).toEqual([adam, index]);
+    expect(blocked).toEqual([extra]);
+  });
+});
+
+/**
+ * The same rule through the command line, which is where the report and the
+ * exit code live (#577, acceptance tests 2 and 5).
+ *
+ * A preload stands in for the network. Every page answers 200 with the title
+ * its node recorded — oEmbed answers with the recorded title and author — unless
+ * STUB_403, STUB_404 or STUB_429 names its url or its host; robots.txt answers
+ * 404; every timer fires at once. So nothing here reaches anything, and the
+ * 429 retries cost no time.
+ *
+ * The fixture has one host per rule, and two of them have more entries than
+ * pages, because the rule counts pages: d2l.ai with two pages carrying three
+ * entries, the host that refuses; distill.pub with ONE page that two concepts
+ * share, so a lone 403 stays dead however many concepts point at it; jalammar
+ * with three pages, a host that answers; and colah with one page that can
+ * really go.
+ */
+describe('the command line, against a host refusing every request (#577)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'explainers-refused-'));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+  const preload = join(dir, 'no-network.mjs');
+  writeFileSync(
+    preload,
+    [
+      "import { readdirSync, readFileSync } from 'node:fs';",
+      "import { join } from 'node:path';",
+      'const timer = globalThis.setTimeout;',
+      'globalThis.setTimeout = (fn, _ms, ...rest) => timer(fn, 0, ...rest);',
+      "const hostOf = (url) => new URL(url).hostname.toLowerCase().replace(/^www\\./, '');",
+      "const named = (name, url) => (process.env[name] ?? '').split(',').some((s) => s === url || s === hostOf(url));",
+      "const nodes = join(process.cwd(), '..', 'content', 'nodes');",
+      'const pages = new Map();',
+      'const videos = new Map();',
+      "for (const f of readdirSync(nodes).filter((f) => f.endsWith('.json'))) {",
+      "  for (const e of JSON.parse(readFileSync(join(nodes, f), 'utf8')).explainers ?? []) {",
+      '    pages.set(e.url, e);',
+      '    const u = new URL(e.url);',
+      "    if (e.kind === 'video') videos.set(u.searchParams.get('v') ?? u.pathname.split('/').pop(), e);",
+      '  }',
+      '}',
+      'globalThis.fetch = async (input) => {',
+      '  const url = String(input);',
+      '  const u = new URL(url);',
+      "  if (u.pathname === '/robots.txt') return new Response('', { status: 404 });",
+      '  for (const status of [403, 404, 429]) {',
+      "    if (named('STUB_' + status, url)) return new Response('', { status });",
+      '  }',
+      "  if (u.pathname === '/oembed') {",
+      "    const e = videos.get(new URL(u.searchParams.get('url')).searchParams.get('v'));",
+      '    return new Response(JSON.stringify({ title: e.title, author_name: e.author }), { status: 200 });',
+      '  }',
+      "  return new Response('<title>' + pages.get(url).title + '</title>', { status: 200 });",
+      '};',
+    ].join('\n'),
+  );
+
+  const adam = 'https://d2l.ai/chapter_optimization/adam.html';
+  const index = 'https://d2l.ai/index.html';
+  const distill = 'https://distill.pub/2016/augmented-rnns/';
+  const transformer = 'https://jalammar.github.io/illustrated-transformer/';
+  const bert = 'https://jalammar.github.io/illustrated-bert/';
+  const gpt2 = 'https://jalammar.github.io/illustrated-gpt2/';
+  const lstm = 'https://colah.github.io/posts/2015-08-Understanding-LSTMs/';
+
+  const read = (url: string, title: string) => ({ kind: 'read', scope: 'concept', title, author: 'Fixture', url });
+  const shared = read(distill, 'Attention and Augmented Recurrent Neural Networks');
+  const book = read(index, 'Dive into Deep Learning');
+  const corpus = join(dir, 'corpus');
+  mkdirSync(join(corpus, 'content', 'nodes'), { recursive: true });
+  mkdirSync(join(corpus, 'web'));
+  writeFileSync(
+    join(corpus, 'content', 'nodes', 'fixture-a.json'),
+    JSON.stringify({
+      id: 'fixture-a',
+      explainers: [
+        read(adam, 'Adam'),
+        book,
+        shared,
+        read(transformer, 'The Illustrated Transformer'),
+        read(bert, 'The Illustrated BERT'),
+        read(gpt2, 'The Illustrated GPT-2'),
+        read(lstm, 'Understanding LSTM Networks'),
+      ],
+    }),
+  );
+  writeFileSync(
+    join(corpus, 'content', 'nodes', 'fixture-b.json'),
+    JSON.stringify({ id: 'fixture-b', explainers: [shared, book] }),
+  );
+
+  // The script resolves /content from the working directory, as `npm run`
+  // runs it from web/ (CLAUDE.md §7), so a fixture corpus is a directory with
+  // a web/ beside its content/.
+  const script = join(process.cwd(), 'scripts', 'check-explainers.mjs');
+  const run = (cwd: string, stubs: Record<string, string> = {}) =>
+    spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, script], {
+      cwd,
+      encoding: 'utf8',
+      env: { ...process.env, STUB_403: '', STUB_404: '', STUB_429: '', ...stubs },
+    });
+  const fixture = (stubs?: Record<string, string>) => run(join(corpus, 'web'), stubs);
+
+  // The unverified section's heading and list, up to the blank line that ends
+  // it — so "in the same section" is asserted, not merely "somewhere after".
+  const unverified = (stderr: string) => {
+    const lines = stderr.split('\n');
+    const at = lines.findIndex((line) => / page\(s\) were declined by their host and NOT verified:$/.test(line));
+    if (at === -1) return [];
+    const end = lines.indexOf('', at);
+    return lines.slice(at, end === -1 ? undefined : end);
+  };
+
+  it('verifies the whole fixture when nothing refuses — so a failure below is the rule, not the harness', () => {
+    const r = fixture();
+    expect(r.status).toBe(0);
+    expect(r.stdout).toContain('✓ 9 explainer(s) across 7 page(s) verified by title');
+  });
+
+  it('exits 2 for a refusing host alone, naming it once in the unverified section', () => {
+    const r = fixture({ STUB_403: 'd2l.ai' });
+    expect(r.status).toBe(2);
+    expect(unverified(r.stderr)).toEqual([
+      '2 page(s) were declined by their host and NOT verified:',
+      '  d2l.ai refused all 2 requests (HTTP 403) — unverified, not dead',
+    ]);
+    // Once: the host, never its pages one by one.
+    expect(r.stderr.match(/d2l\.ai/g)).toHaveLength(1);
+    // Pages in the refusal, entries in the blast radius: 2 pages carry 3.
+    expect(r.stderr).toContain('5 of 7 page(s) verified; 3 explainer(s) went unverified.');
+    expect(r.stderr).not.toContain('✗');
+    expect(r.stdout).not.toContain('✓');
+  });
+
+  it('reports the refusal in the same section as a 429', () => {
+    const r = fixture({ STUB_403: 'd2l.ai', STUB_429: transformer });
+    expect(r.status).toBe(2);
+    expect(unverified(r.stderr)).toEqual([
+      '3 page(s) were declined by their host and NOT verified:',
+      '  d2l.ai refused all 2 requests (HTTP 403) — unverified, not dead',
+      `  ${transformer} — HTTP 429, after retrying`,
+    ]);
+  });
+
+  it('exits 1 when a page is really gone, and still reports the refusal as unverified', () => {
+    const r = fixture({ STUB_403: 'd2l.ai', STUB_404: lstm });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(`✗ ${lstm}\n      HTTP 404`);
+    expect(r.stderr).toContain('d2l.ai refused all 2 requests (HTTP 403) — unverified, not dead');
+    expect(r.stderr).toContain('1 of 7 page(s) could not be verified, affecting 1 explainer(s).');
+  });
+
+  it('keeps a lone 403 dead and exits 1, even with two concepts on the page', () => {
+    const r = fixture({ STUB_403: distill });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(`✗ ${distill}\n      HTTP 403\n      2 concept(s)`);
+    expect(r.stderr).not.toContain('refused all');
+  });
+
+  it('keeps each 403 dead and exits 1 on a host whose other pages answer', () => {
+    const r = fixture({ STUB_403: `${transformer},${gpt2}` });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(`✗ ${transformer}\n      HTTP 403`);
+    expect(r.stderr).toContain(`✗ ${gpt2}\n      HTTP 403`);
+    expect(r.stderr).not.toContain('refused all');
+  });
+
+  it('replays the links run of 28 Nov on the real corpus: a whole host refused, not its pages dead', () => {
+    // The host with the most `read` pages, which today is d2l.ai — 46 pages
+    // carrying 134 explainers, the run itself. Chosen by size rather than by
+    // name, so a later content PR that replaces d2l.ai's explainers does not
+    // fail a web test.
+    const explainers = readExplainers();
+    const pagesOn = (host: string) => new Set(explainers.filter((e) => hostOf(e.url) === host).map((e) => e.url));
+    const largest = [...new Set(explainers.filter((e) => e.kind === 'read').map((e) => hostOf(e.url)))].reduce(
+      (a, b) => (pagesOn(b).size > pagesOn(a).size ? b : a),
+    );
+    const pages = pagesOn(largest).size;
+    const entries = explainers.filter((e) => hostOf(e.url) === largest).length;
+    const allPages = new Set(explainers.map((e) => e.url)).size;
+    // The rule's own minimum. Below it this replay would prove nothing.
+    expect(pages).toBeGreaterThanOrEqual(2);
+
+    const r = run(process.cwd(), { STUB_403: largest });
+    expect(r.status).toBe(2);
+    expect(unverified(r.stderr)).toEqual([
+      `${pages} page(s) were declined by their host and NOT verified:`,
+      `  ${largest} refused all ${pages} requests (HTTP 403) — unverified, not dead`,
+    ]);
+    expect(r.stderr).toContain(
+      `${allPages - pages} of ${allPages} page(s) verified; ${entries} explainer(s) went unverified.`,
+    );
+    expect(r.stderr).not.toContain('✗');
   });
 });
