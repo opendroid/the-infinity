@@ -134,7 +134,6 @@ enables it on a database that already exists.
 `./infra/restore-drill.sh` proves the newest export restores, **without touching live data**
 ([#557](https://github.com/opendroid/the-infinity/issues/557)). Run it **quarterly — Feb,
 May, Aug, Nov** — in Cloud Shell, from a clone:
-| 2026-11-30 | 2026-11-30T06:59:11_47471 | 10 | 2 | 5 | 1m 24s |
 
 
 ```bash
@@ -164,6 +163,7 @@ first on the same day, because Firestore holds a deleted database's id that long
 
 | Date | Export | `trails` | `concept_requests` | `concept_reviews` | Run time |
 |---|---|---|---|---|---|
+| 2026-11-30 | 2026-11-30T06:59:11_47471 | 10 | 2 | 5 | 1m 24s |
 
 ## What it does not do
 
