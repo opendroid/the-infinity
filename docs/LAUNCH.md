@@ -92,7 +92,7 @@ gcloud run services describe api --region us-west1 \
 
 ## 4. Backups
 
-- [ ] **A restore has actually been performed**, not just an export. An export that has
+- [x] **A restore has actually been performed**, not just an export. An export that has
       never been restored is a belief, not a backup. `infra/backups.sh` and the drill
       recorded in `infra/README.md`
 - [x] `concepts` is excluded from export because it is rebuildable from git; `counters` is
