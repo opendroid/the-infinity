@@ -84,10 +84,14 @@ jobs:
       # IDENTITY, NOT RESOLVABILITY (#558). A real-but-wrong paper resolves, so
       # the sweep below passes it, and it is the defect verification has found
       # most often. This compares every stored title with the one arXiv's export
-      # API gives that id — at most a hundred ids to a request, at least three
-      # seconds apart, so the corpus is five requests plus one title search per
-      # mismatch. Weekly rather than on the pull request for the reason the
-      # explainers are: it reaches a third party (ADR-0020's addendum).
+      # API gives that id — batches of at most 25 ids, at least three seconds
+      # apart, so the corpus is twenty requests plus one title search per
+      # mismatch. A batch that times out or errors is asked once more after a
+      # backoff, then split in half (#576). The run starts no request after 15
+      # minutes and reports every paper it had not reached as unchecked, so the
+      # report prints inside this step's 20 rather than dying with it (#579).
+      # Weekly rather than on the pull request for the reason the explainers
+      # are: it reaches a third party (ADR-0020's addendum).
       # `if: always()` so a red explainer check does not hide it.
       - name: Check citation identity
         if: always()
