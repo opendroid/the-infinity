@@ -7,6 +7,7 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 import {
   ARXIV_BATCH,
   ARXIV_GAP_SECONDS,
+  IDENTITY_DEADLINE_MS,
   RETRY_BACKOFF_SECONDS,
   TIMEOUT_MS,
   USER_AGENT,
@@ -88,6 +89,8 @@ interface Call {
  * its ids and its place among the lookups from 1, and true makes that one
  * reject the way fetch does when `AbortSignal.timeout` fires — at once, on the
  * fake clock, so the gaps measured are only the waits the check itself adds.
+ * `latency` is how long every request takes on that clock, timeouts included,
+ * and `now` reads it — the clock a run's deadline is measured on (#579).
  */
 function fakeArxiv(
   opts: {
@@ -101,6 +104,7 @@ function fakeArxiv(
     statuses?: number[];
     fail?: Error;
     timeOut?: (ids: string[], lookup: number) => boolean;
+    latency?: number;
   } = {},
 ) {
   let now = 0;
@@ -116,6 +120,7 @@ function fakeArxiv(
   });
   const fetchImpl = async (url: string, init: { headers: Record<string, string> }) => {
     calls.push({ url, at: now, headers: init.headers });
+    now += opts.latency ?? 0;
     if (opts.fail) throw opts.fail;
     if (url.endsWith('/robots.txt')) return opts.robots === undefined ? answer(404, '') : answer(200, opts.robots);
     const status = statuses.shift();
@@ -147,7 +152,7 @@ function fakeArxiv(
   const sleep = async (ms: number) => {
     now += ms;
   };
-  return { fetchImpl, sleep, calls };
+  return { fetchImpl, sleep, calls, now: () => now };
 }
 
 /** stdout and stderr, as the check writes them. */
@@ -562,6 +567,89 @@ describe('a request that times out is asked again, then split (#576)', () => {
     expect(out.err.join('\n')).toContain(
       '  4 citation(s): export.arxiv.org still asked us to slow down after retrying (HTTP 503)\n',
     );
+  });
+});
+
+describe('the run stops starting requests at a 15-minute deadline (#579)', () => {
+  // A hundred papers make four batches of 25, each holding its own title.
+  const ids = Array.from({ length: 100 }, (_, i) => `2403.${String(i).padStart(5, '0')}`);
+  const held = Object.fromEntries(ids.map((id, i) => [id, `Paper number ${i}`]));
+  const citations = ids.map((id, i) => cite(`node-${i}`, `arXiv:${id}`, `Paper number ${i}`));
+  const late = 'run deadline (15 min) reached before this paper was asked';
+
+  async function check(arxiv: ReturnType<typeof fakeArxiv>, cs: Citation[] = citations) {
+    const out = capture();
+    const code = await identityCheck(cs, {
+      fetchImpl: arxiv.fetchImpl,
+      sleep: arxiv.sleep,
+      now: arxiv.now,
+      deadlineMs: IDENTITY_DEADLINE_MS,
+      ...out.io,
+    });
+    return { code, ...out, calls: arxiv.calls };
+  }
+
+  it('is 15 minutes, and fits with one in-flight request under the step’s 20', () => {
+    expect(IDENTITY_DEADLINE_MS).toBe(15 * 60_000);
+    // links.yml's `timeout-minutes: 20` kills the step, report and all.
+    expect(IDENTITY_DEADLINE_MS + TIMEOUT_MS).toBeLessThan(20 * 60_000);
+  });
+
+  it('total outage: starts no request after the deadline, and reports every paper it did not reach', async () => {
+    // Every request hangs to the timeout, so every batch splits toward single
+    // papers — the ~1,900-request run that, unbounded, outlived its step.
+    const r = await check(fakeArxiv({ held, latency: TIMEOUT_MS, timeOut: () => true }));
+    expect(r.code).toBe(2);
+    expect(r.calls.length).toBeGreaterThan(1);
+    expect(Math.max(...r.calls.map((c) => c.at))).toBeLessThan(IDENTITY_DEADLINE_MS);
+    // The last one started in time and was allowed to run past it.
+    expect(r.calls.at(-1)!.at + TIMEOUT_MS).toBeGreaterThan(IDENTITY_DEADLINE_MS);
+    // Batches two to four were never asked at all.
+    for (const id of ids.slice(25)) expect(lookupsIn(r.calls).some((c) => c.url.includes(id))).toBe(false);
+    const report = r.err.join('\n');
+    const stopped = Number(new RegExp(`  (\\d+) citation\\(s\\): ${late.replace(/[()]/g, '\\$&')}`).exec(report)?.[1]);
+    expect(stopped).toBeGreaterThanOrEqual(75);
+    // The report printed anyway, and accounts for all hundred.
+    expect(report).toContain('\n100 citation(s) NOT checked for identity:\n');
+    expect(report).toContain('That says nothing about whether those titles are right');
+    expect(r.all()).not.toContain('✓');
+  });
+
+  it('slow answers that cross it: what was answered is reported, the rest unchecked', async () => {
+    // Five minutes an answer: robots.txt, then lookups at 303 s and 606 s.
+    // The second is in flight at 900 s and finishes; the third would start
+    // at 909 s, so it never does.
+    const r = await check(fakeArxiv({ held, latency: 5 * 60_000 }), [
+      ...citations,
+      cite('wrong', `arXiv:${ids[0]!}`, 'Something else entirely'),
+    ]);
+    expect(lookupsIn(r.calls).map((c) => c.at)).toEqual([303_000, 606_000]);
+    expect(r.calls.every((c) => c.at < IDENTITY_DEADLINE_MS)).toBe(true);
+    const report = r.err.join('\n');
+    // The checked results first: the wrong title, with its search not run.
+    expect(report).toContain("✗ arXiv:2403.00000 — the stored title is not arXiv's title for this id");
+    expect(report).toContain('candidate: none (the title search was not run — the run deadline came first)');
+    expect(searchesIn(r.calls)).toEqual([]);
+    // Then the unchecked list: the fifty papers of batches three and four.
+    expect(report.indexOf('✗')).toBeLessThan(report.indexOf('NOT checked for identity'));
+    expect(report).toContain(`\n50 citation(s) NOT checked for identity:\n  50 citation(s): ${late}\n`);
+    // A wrong title outranks an incomplete run, as it always has.
+    expect(r.code).toBe(1);
+  });
+
+  it('slow answers that cross it, every title right: exits 2 with no success line', async () => {
+    const r = await check(fakeArxiv({ held, latency: 5 * 60_000 }));
+    expect(r.code).toBe(2);
+    expect(r.out).toEqual([]);
+    expect(r.err.join('\n')).toContain(`\n50 citation(s) NOT checked for identity:\n  50 citation(s): ${late}\n`);
+  });
+
+  it('deadline never reached: every paper checked, the same report as without one', async () => {
+    const r = await check(fakeArxiv({ held, latency: 1000 }));
+    expect(r.code).toBe(0);
+    expect(lookupsIn(r.calls)).toHaveLength(4);
+    expect(r.out).toEqual(["✓ 100 citation(s) across 100 paper(s) carry arXiv's own title"]);
+    expect(r.err).toEqual([]);
   });
 });
 

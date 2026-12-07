@@ -219,6 +219,21 @@ export const TIMEOUT_MS = 60_000;
  */
 export const RETRY_BACKOFF_SECONDS = 10;
 
+/**
+ * The whole identity run, from its start (#579). links.yml gives the step
+ * `timeout-minutes: 20`, and GitHub killing it leaves an empty log, because the
+ * report prints only after the last lookup. Nothing else bounds the run: when
+ * arXiv answers nothing every batch splits to single papers, ~1,900 requests,
+ * hours at the spacing. So no request starts after this, and every paper not
+ * yet asked is reported unchecked instead. It has to fit, TOGETHER WITH ONE
+ * IN-FLIGHT TIMEOUT_MS — a request started just before it may run its full
+ * minute — under those 20 minutes, with the report still to print: 15 + 1.
+ */
+export const IDENTITY_DEADLINE_MS = 15 * 60_000;
+
+/** Thrown where a request would start after the deadline, so none does. */
+class DeadlineReached extends Error {}
+
 /** Resolves after `ms`, on the global timer — which a test can run instantly. */
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
@@ -245,6 +260,9 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
  * @property {(url: string, init: { headers: Record<string, string>, signal: AbortSignal }) => Promise<FetchAnswer>} [fetchImpl]
  * @property {(ms: number) => Promise<unknown>} [sleep] injected so a test proves
  *   the gap without spending it
+ * @property {() => number} [now] the clock the deadline is read on, in ms —
+ *   injected so a test reaches it without waiting fifteen minutes
+ * @property {number} [deadlineMs] how long the run may start requests for
  * @property {(line: string) => void} [out] stdout, for what does not fail the run
  * @property {(line: string) => void} [err] stderr, for what does
  */
@@ -465,17 +483,29 @@ export function feedError(xml) {
  * again after a failure passes `backoffMs`, waited before the request; the gap
  * is still waited inside it, so the floor holds for a retry like anything else.
  *
+ * NO REQUEST STARTS AT OR AFTER `endsAt` (#579). It is read before every wait
+ * and again after it, so a gap or a backoff that crosses it sends nothing; a
+ * request already in flight may finish. An answer the deadline stopped carries
+ * `deadline`, with its reason as the `error`.
+ *
  * An answer is `titles` and `refusal` — arXiv's error message, which may come
  * with a 4xx — or `error`, for the network and the service: no answer, a 5xx,
  * still throttled after retrying. That last one alone carries `throttled`.
  *
  * @param {IdentityOptions} opts
+ * @param {number} endsAt when, on `now`, the run stops starting requests
+ * @param {string} late the reason a paper the deadline stopped is unchecked
  */
-function arxivClient({ fetchImpl = fetch, sleep = wait }) {
+function arxivClient({ fetchImpl = fetch, sleep = wait, now = Date.now }, endsAt, late) {
   let gapMs = ARXIV_GAP_SECONDS * 1000;
   let sent = 0;
+  const inTime = () => {
+    if (now() >= endsAt) throw new DeadlineReached(late);
+  };
   const spaced = async (url) => {
+    inTime();
     if (sent > 0) await sleep(gapMs);
+    inTime();
     sent += 1;
     return fetchImpl(url, {
       headers: { 'User-Agent': USER_AGENT },
@@ -497,8 +527,9 @@ function arxivClient({ fetchImpl = fetch, sleep = wait }) {
   return async (url, { backoffMs = 0 } = {}) => {
     policy ??= readPolicy();
     await policy;
-    if (backoffMs > 0) await sleep(backoffMs);
     try {
+      inTime();
+      if (backoffMs > 0) await sleep(backoffMs);
       const res = await politeFetch(url, {}, { fetchImpl: spaced, sleep });
       const refusable = res.status >= 400 && res.status < 500 && !THROTTLED.has(res.status);
       if (res.ok || refusable) {
@@ -514,6 +545,7 @@ function arxivClient({ fetchImpl = fetch, sleep = wait }) {
       }
       return { error: `${hostOf(url)} answered HTTP ${res.status}` };
     } catch (err) {
+      if (err instanceof DeadlineReached) return { error: err.message, deadline: true };
       return { error: `could not reach ${hostOf(url)} (${err instanceof Error ? err.message : String(err)})` };
     }
   };
@@ -551,7 +583,8 @@ const namedIn = (message, batch) => {
  * WHAT THAT COSTS WHEN NOTHING ANSWERS: every batch splits to single papers,
  * and a batch of s papers is 2(2s − 1) requests. A run that reaches nothing
  * asks about four times per paper where it used to ask once per batch — 1,900
- * requests for 485 papers, over four hours at the spacing.
+ * requests for 485 papers, over four hours at the spacing — which is why the
+ * client stops starting requests at IDENTITY_DEADLINE_MS (#579).
  *
  * NOT A BATCH ARXIV IS THROTTLING. politeFetch has asked three times by the
  * time "slow down" arrives here (#408), and more requests, however small, are
@@ -579,7 +612,8 @@ async function lookUp(ids, ask) {
       });
       backoffMs = 0;
       if (answer.error !== undefined) {
-        if (answer.throttled === true) {
+        // Neither a throttled batch nor one the deadline stopped is asked again.
+        if (answer.throttled === true || answer.deadline === true) {
           leave(answer.error);
           return;
         }
@@ -642,6 +676,7 @@ async function candidateFor(want, ask) {
     `${ARXIV_API}?search_query=ti:%22${phrase}%22&start=0&max_results=${SEARCH_RESULTS}`,
   );
   // "none" alone would say a search ran and found nothing. It did not run.
+  if (answer.deadline === true) return 'none (the title search was not run — the run deadline came first)';
   if (answer.error !== undefined) return `none (the title search failed: ${answer.error})`;
   if (answer.refusal !== null) return `none (arXiv refused the title search: "${answer.refusal}")`;
   const exact = [...answer.titles]
@@ -697,7 +732,11 @@ export async function identityCheck(citations, opts = {}) {
     groups.set(key, group);
   }
 
-  const ask = arxivClient(opts);
+  // THE DEADLINE RUNS FROM HERE (#579), and the report below prints however the
+  // lookups ended: a paper the deadline stopped is one more unchecked reason.
+  const { now = Date.now, deadlineMs = IDENTITY_DEADLINE_MS } = opts;
+  const late = `run deadline (${deadlineMs / 60_000} min) reached before this paper was asked`;
+  const ask = arxivClient(opts, now() + deadlineMs, late);
   const { titles, refused, unchecked } = await lookUp([...ids.values()].map(asSent), ask);
 
   const passed = [];
