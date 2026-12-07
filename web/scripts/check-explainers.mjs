@@ -172,9 +172,10 @@ export function titleOf(html) {
 /**
  * What every verifier answers with — and the reason `sortFailures` can sort at
  * all. THE THREE FLAGS ARE NOT INTERCHANGEABLE: `throttled` is a host saying
- * "slow down" (#408), `unverifiable` is an entry nothing available could check
- * (#493), and neither is a dead link. A verdict carrying only `ok` and `status`
- * is a plain HTTP failure with nothing more to say about it.
+ * "slow down" (#408) or refusing every request (#577), `unverifiable` is an
+ * entry nothing available could check (#493), and neither is a dead link. A
+ * verdict carrying only `ok` and `status` is a plain HTTP failure with nothing
+ * more to say about it.
  *
  * Written down rather than inferred because the union crosses a function
  * boundary — `verifyVideo` returns `verifyVideoByApi`'s verdict as its own —
@@ -382,6 +383,68 @@ export function sortFailures(urls, results) {
   return { blocked, throttled, unverifiable, real };
 }
 
+/**
+ * Hosts that answered EVERY page with 403, two pages or more: a host refusing
+ * us, not that many dead pages (#577).
+ *
+ * The links run of 28 Nov 2026 reported 46 d2l.ai pages as dead, index.html
+ * among them, every one HTTP 403 — while each of them loaded for a reader.
+ * That is d2l.ai declining GitHub's runners, the case #408 already reads as
+ * "unverified" for 429 and 503, and calling it 46 broken references invites
+ * someone to delete 134 working entries.
+ *
+ * BOTH LIMITS ARE THE DECISION, NOT TUNING (Ajay, 28 Nov). One page answering
+ * 403 cannot be told from a page that really went away behind one, so a host
+ * with a single page is never excused. A host whose other pages answer is
+ * plainly talking to us, so its 403s are claims about those pages and stay
+ * dead. Only a host that refused every one of two or more requests is refusing
+ * us rather than the page. A page is one request — one fetch per page (#373) —
+ * so the count is pages, which is what the 46 above counts.
+ *
+ * Read after every fetch has finished, because a refusal belongs to the host:
+ * no single verdict can see it.
+ *
+ * @param {Map<string, Verdict>} results url → verdict, one per page fetched
+ * @returns {{ host: string, urls: string[], status: number }[]}
+ */
+export function refusingHosts(results) {
+  const byHost = new Map();
+  for (const [url, r] of results) {
+    const host = hostOf(url);
+    const pages = byHost.get(host);
+    if (pages) pages.push([url, r]);
+    else byHost.set(host, [[url, r]]);
+  }
+
+  const refusing = [];
+  for (const [host, pages] of byHost) {
+    if (pages.length >= 2 && pages.every(([, r]) => !r.ok && r.status === 403)) {
+      refusing.push({ host, urls: pages.map(([url]) => url), status: 403 });
+    }
+  }
+  return refusing;
+}
+
+/**
+ * The verdicts again, with every page on a refusing host marked `throttled` —
+ * unverified, never dead (#577). `sortFailures` then files those pages beside
+ * 429 and 503, and the exit code follows from that: 2 when nothing else failed,
+ * 1 when something really is gone.
+ *
+ * A new map rather than an edit, so the fetches' own record stays as it came back.
+ *
+ * @param {Map<string, Verdict>} results url → verdict, one per page fetched
+ * @param {{ urls: string[] }[]} refusing from `refusingHosts`
+ * @returns {Map<string, Verdict>}
+ */
+export function markRefusals(results, refusing) {
+  const marked = new Map(results);
+  for (const { urls } of refusing) {
+    for (const url of urls) marked.set(url, { ...results.get(url), throttled: true });
+  }
+  return marked;
+}
+
 async function main() {
   const explainers = readExplainers();
   const problems = structuralProblems(explainers);
@@ -434,7 +497,12 @@ async function main() {
     process.exit(0);
   }
 
-  const results = await pool(checking, (url) => verify(groups.get(url)[0]), { perHost: 4, delays });
+  const fetched = await pool(checking, (url) => verify(groups.get(url)[0]), { perHost: 4, delays });
+
+  // A HOST REFUSING EVERY PAGE IS READ ONLY NOW, with every answer in (#577):
+  // forty-six 403s from one host are one refusal, and no single fetch knew it.
+  const refusing = refusingHosts(fetched);
+  const results = markRefusals(fetched, refusing);
 
   const failed = checking.filter((url) => !results.get(url).ok);
 
@@ -483,10 +551,21 @@ async function main() {
   if (throttled.length > 0) {
     const affected = throttled.reduce((n, url) => n + groups.get(url).length, 0);
     const ok = verifiedCount(results);
+    // A REFUSING HOST IS NAMED ONCE (#577). Forty-six lines of "HTTP 403" is
+    // the shape that read as forty-six dead pages in the first place.
+    const refused = new Set(refusing.flatMap((h) => h.urls));
+    const lines = [
+      ...refusing.map(
+        (h) => `  ${h.host} refused all ${h.urls.length} requests (HTTP ${h.status}) — unverified, not dead`,
+      ),
+      ...throttled
+        .filter((url) => !refused.has(url))
+        .map((url) => `  ${url} — HTTP ${results.get(url).status}, after retrying`),
+    ];
     console.error(
-      `\n${throttled.length} page(s) asked us to slow down and were NOT verified:\n` +
-        throttled.map((url) => `  ${url} — HTTP ${results.get(url).status}, after retrying`).join('\n') +
-        `\n\nThat is rate limiting, NOT a broken link — nothing here says the page is gone,\n` +
+      `\n${throttled.length} page(s) were declined by their host and NOT verified:\n` +
+        lines.join('\n') +
+        `\n\nThat is a host declining to answer, NOT a broken link — nothing here says a page is gone,\n` +
         `so do not remove the entries. ${ok} of ${results.size} page(s) verified; ` +
         `${affected} explainer(s) went unverified.\n` +
         `Re-run; a shared CI address is the usual reason a host declines.`,
