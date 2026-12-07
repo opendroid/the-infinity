@@ -25,3 +25,8 @@ picks*.json
 # source: they are re-taken on every run and belong in an issue comment rather
 # than in git. The directory is the script's default OUT.
 probe-shots/
+
+# What `npm run fetch:abstracts` writes (#581): every cited paper's arXiv
+# abstract, third-party text that travels as a workflow artifact and is never
+# committed.
+citation-abstracts.json

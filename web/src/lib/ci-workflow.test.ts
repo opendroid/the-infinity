@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { IDENTITY_DEADLINE_MS } from '../../scripts/check-citations.mjs';
 
 /**
  * WHERE THE EXPLAINER CHECKS RUN, asserted (#423, #489).
@@ -118,5 +119,46 @@ describe('links.yml checks citation identity, and nothing hides it (#558)', () =
   it('with if: always(), so a red explainer check cannot skip it', () => {
     // A failed step skips every later one that lacks this — the #423 failure.
     expect(linksStep('Check citation identity')).toMatch(/^\s*if: always\(\)\s*$/m);
+  });
+});
+
+describe('citation-abstracts.yml runs by hand, reads nothing it should not, and always uploads (#581)', () => {
+  /** The workflow with its comments dropped, so a commented-out line asserts nothing. */
+  const ABSTRACTS = workflow('citation-abstracts.yml')
+    .split('\n')
+    .filter((line) => !line.trim().startsWith('#'))
+    .join('\n');
+  const on = /^on:\n((?: {2}.*\n?)*)/m.exec(ABSTRACTS)?.[1] ?? '';
+
+  it('is triggered by workflow_dispatch and nothing else', () => {
+    expect(on.trim()).toBe('workflow_dispatch:');
+  });
+
+  it('holds contents: read and no other permission', () => {
+    expect(ABSTRACTS).toMatch(/^permissions:\n {2}contents: read\n(?! )/m);
+  });
+
+  it('runs the fetch, and uploads its file as citation-abstracts for 30 days even when it exits 2', () => {
+    expect(invocations(ABSTRACTS, 'fetch:abstracts')).toEqual(['-- --out citation-abstracts.json']);
+    const upload = ABSTRACTS.slice(ABSTRACTS.indexOf('- name: Upload abstracts'));
+    expect(upload).toMatch(/^\s*if: always\(\)\s*$/m);
+    expect(upload).toMatch(/uses: actions\/upload-artifact@/);
+    expect(upload).toMatch(/^\s*name: citation-abstracts\s*$/m);
+    expect(upload).toMatch(/^\s*path: web\/citation-abstracts\.json\s*$/m);
+    expect(upload).toMatch(/^\s*retention-days: 30\s*$/m);
+  });
+
+  it('writes count and the size of missing to the job summary, even when the fetch exits 2', () => {
+    const summary = ABSTRACTS.slice(ABSTRACTS.indexOf('- name: Summarize'), ABSTRACTS.indexOf('- name: Upload abstracts'));
+    expect(summary).toMatch(/^\s*if: always\(\)\s*$/m);
+    expect(summary).toContain('GITHUB_STEP_SUMMARY');
+    expect(summary).toContain('.count');
+    expect(summary).toContain('.missing | length');
+  });
+
+  it('gives the job longer than the script’s own deadline', () => {
+    const job = Number(/^ {4}timeout-minutes: (\d+)$/m.exec(ABSTRACTS)?.[1]);
+    // The deadline, plus one request already in flight when it passes.
+    expect(job).toBeGreaterThan(IDENTITY_DEADLINE_MS / 60_000 + 1);
   });
 });
