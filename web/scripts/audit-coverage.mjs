@@ -52,7 +52,7 @@ export const VERDICTS = ['pass', 'flag'];
  * @param {string} line
  * @returns {string[] | null} null when the line is not a table row
  */
-function cellsOf(line) {
+export function cellsOf(line) {
   const row = line.trim();
   if (!row.startsWith('|')) return null;
   const cells = [];
@@ -74,9 +74,9 @@ function cellsOf(line) {
 }
 
 /** `adam` and adam name the same node. */
-const unquote = (cell) => cell.replace(/^`(.*)`$/, '$1');
+export const unquote = (cell) => cell.replace(/^`(.*)`$/, '$1');
 
-const isSeparator = (cells) => cells !== null && cells.length > 0 && cells.every((c) => /^:?-+:?$/.test(c));
+export const isSeparator = (cells) => cells !== null && cells.length > 0 && cells.every((c) => /^:?-+:?$/.test(c));
 
 /**
  * Every row of every audit table in a markdown document.
