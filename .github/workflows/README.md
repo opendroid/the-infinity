@@ -133,6 +133,26 @@ an issue per dead link is a bot someone mutes.
 `workflow_dispatch` is enabled so the sweep can be started by hand after a large content
 merge rather than waiting up to a week.
 
+## `citation-abstracts.yml` — by hand, for a citation screen
+
+Saves every cited paper's arXiv title and abstract as the workflow artifact
+**`citation-abstracts`**, kept 30 days ([#581](https://github.com/opendroid/the-infinity/issues/581)).
+It exists for the screens in #582 and #583, which compare each node's claims with its
+papers' abstracts from a session that cannot reach arXiv.
+
+```
+gh workflow run citation-abstracts.yml     # or Actions → citation-abstracts → Run workflow
+```
+
+- **It runs only by hand** — `workflow_dispatch`, no schedule, never on a pull request.
+- **It calls no LLM** (CLAUDE.md §3). It fetches text from arXiv's export API and nothing
+  else, through the same client `check:citations --identity` uses: batches of 25, three
+  seconds apart, a retry and then a split, and a 15-minute run deadline.
+- **A partial run still uploads.** `npm run fetch:abstracts` exits 2 when any ref has no
+  abstract, writing the reason under `missing`; the upload has `if: always()`, and the job
+  summary gives `count` and the size of `missing`.
+- **An artifact, not a commit**: abstracts are third-party text, needed for days.
+
 ## `deploy.yml` — merge to `main`
 
 1. `go run ./cmd/publish` — `/content/nodes` → Firestore, full re-sync

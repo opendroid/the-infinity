@@ -285,7 +285,7 @@ export function arxivId(ref) {
  * goes as `math/0309136`, the shape the API manual's own examples use
  * (`cs/9901002v1`) — and any version kept, since a ref that names one means it.
  */
-const asSent = (id) => id.replace(/^([a-z-]+)\.[A-Za-z]{2}\//, '$1/');
+export const asSent = (id) => id.replace(/^([a-z-]+)\.[A-Za-z]{2}\//, '$1/');
 
 /**
  * One paper however it is spelled: as sent, and without a version. An
@@ -397,7 +397,7 @@ export function classify(stored, arxiv) {
 const codePoint = (n) =>
   Number.isInteger(n) && n >= 0 && n <= 0x10ffff ? String.fromCodePoint(n) : String.fromCodePoint(0xfffd);
 
-const oneLine = (s) => s.replace(/\s+/g, ' ').trim();
+export const oneLine = (s) => s.replace(/\s+/g, ' ').trim();
 
 /** XML's five entities and numeric references; `&amp;` last, so `&amp;lt;` stays `&lt;`. */
 const decodeXml = (s) =>
@@ -417,8 +417,23 @@ const ENTRY = /<entry\b[^>]*>([\s\S]*?)<\/entry>/g;
 const textOf = (entry, tag) => new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)</${tag}>`).exec(entry)?.[1];
 
 /**
+ * The decoded, trimmed text of an entry's first `<tag>`, or null if it has none
+ * or it is empty. Exported for fetch-abstracts.mjs (#581), which reads
+ * `<summary>` the way this reads `<title>`.
+ *
+ * @param {string} entry
+ * @param {string} tag
+ * @returns {string | null}
+ */
+export function entryText(entry, tag) {
+  const raw = textOf(entry, tag);
+  return raw === undefined ? null : decodeXml(raw).trim() || null;
+}
+
+/**
  * Paper titles from an arXiv Atom answer, keyed by `paperKey`, in the order the
- * answer gives them — relevance, for a search.
+ * answer gives them — relevance, for a search. `read` is what is kept of each
+ * entry: its title, unless a caller asks for more (#581).
  *
  * ENTRIES ONLY. The feed carries a `<title>` of its own, the query echoed back,
  * and reading that as a paper's would compare every citation with a sentence
@@ -428,18 +443,19 @@ const textOf = (entry, tag) => new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)</${tag}>
  * is all that is read, and an XML dependency would cost more than it is worth:
  * the call ci-workflow.test.ts makes about YAML.
  *
+ * @template [T=string | null]
  * @param {string} xml
- * @returns {Map<string, string | null>} paper → its title, null if it has none
+ * @param {(entry: string) => T} [read]
+ * @returns {Map<string, T>} paper → its title, null if it has none
  */
-export function parseFeed(xml) {
+export function parseFeed(xml, read = (entry) => entryText(entry, 'title')) {
   const titles = new Map();
   for (const [, entry] of xml.matchAll(ENTRY)) {
     const abs = /^https?:\/\/arxiv\.org\/abs\/(\S+)$/.exec(textOf(entry, 'id')?.trim() ?? '');
     if (!abs) continue;
     const paper = paperKey(abs[1]);
     if (titles.has(paper)) continue;
-    const title = textOf(entry, 'title');
-    titles.set(paper, title === undefined ? null : decodeXml(title).trim() || null);
+    titles.set(paper, read(entry));
   }
   return titles;
 }
@@ -492,11 +508,20 @@ export function feedError(xml) {
  * with a 4xx — or `error`, for the network and the service: no answer, a 5xx,
  * still throttled after retrying. That last one alone carries `throttled`.
  *
- * @param {IdentityOptions} opts
+ * SHARED WITH fetch-abstracts.mjs (#581), which imports this and `lookUp`
+ * rather than copying them, so both scripts batch, space, retry, split and stop
+ * the same way. It passes its own `parse` — the default reads titles — and its
+ * own `userAgent`, so arXiv sees which script is asking.
+ *
+ * @param {IdentityOptions & { parse?: (xml: string) => Map<string, unknown>, userAgent?: string }} opts
  * @param {number} endsAt when, on `now`, the run stops starting requests
  * @param {string} late the reason a paper the deadline stopped is unchecked
  */
-function arxivClient({ fetchImpl = fetch, sleep = wait, now = Date.now }, endsAt, late) {
+export function arxivClient(
+  { fetchImpl = fetch, sleep = wait, now = Date.now, parse = parseFeed, userAgent = USER_AGENT },
+  endsAt,
+  late,
+) {
   let gapMs = ARXIV_GAP_SECONDS * 1000;
   let sent = 0;
   const inTime = () => {
@@ -508,7 +533,7 @@ function arxivClient({ fetchImpl = fetch, sleep = wait, now = Date.now }, endsAt
     inTime();
     sent += 1;
     return fetchImpl(url, {
-      headers: { 'User-Agent': USER_AGENT },
+      headers: { 'User-Agent': userAgent },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   };
@@ -535,7 +560,7 @@ function arxivClient({ fetchImpl = fetch, sleep = wait, now = Date.now }, endsAt
       if (res.ok || refusable) {
         const xml = await res.text();
         const refusal = feedError(xml);
-        if (res.ok || refusal !== null) return { titles: parseFeed(xml), refusal };
+        if (res.ok || refusal !== null) return { titles: parse(xml), refusal };
       }
       if (THROTTLED.has(res.status)) {
         return {
@@ -590,9 +615,12 @@ const namedIn = (message, batch) => {
  * time "slow down" arrives here (#408), and more requests, however small, are
  * the wrong answer to it: that batch is left unchecked, as it always was.
  *
- * @returns {Promise<{ titles: Map<string, string | null>, refused: Map<string, string>, unchecked: Map<string, string> }>}
+ * `titles` holds whatever the client's `parse` kept of each paper: its title,
+ * unless fetch-abstracts.mjs asked for more (#581).
+ *
+ * @returns {Promise<{ titles: Map<string, unknown>, refused: Map<string, string>, unchecked: Map<string, string> }>}
  */
-async function lookUp(ids, ask) {
+export async function lookUp(ids, ask) {
   const titles = new Map();
   const refused = new Map();
   const unchecked = new Map();

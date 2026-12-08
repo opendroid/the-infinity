@@ -1,0 +1,77 @@
+# Every cited paper's arXiv title and abstract, saved as a workflow artifact (#581).
+#
+# #562 read 20 random citations and found 3 wrong, so all 800 are to be screened
+# against their papers' abstracts (#582, #583). The session that screens them
+# cannot reach arXiv; this runner can. So this job fetches the text and nothing
+# else — NO LLM IS CALLED HERE (CLAUDE.md §3) — and uploads it as the artifact
+# `citation-abstracts`, which the screening session downloads through
+# `gh api repos/opendroid/the-infinity/actions/artifacts`.
+#
+# AN ARTIFACT, NOT A COMMIT. Abstracts are third-party text, needed for the days
+# a screen takes rather than forever, and an artifact keeps them out of the
+# public repository. Thirty days' retention covers the screen with room over.
+#
+# BY HAND ONLY. No schedule, never on a pull request: it reaches arXiv, which a
+# pull request must not depend on (ADR-0020), and nothing needs it until a
+# screen is about to start.
+name: citation-abstracts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: citation-abstracts
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    name: citation-abstracts
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    # Above the script's own 15-minute deadline (IDENTITY_DEADLINE_MS, shared
+    # with check:citations --identity) plus one in-flight request's minute, with
+    # room for checkout and `npm ci` — so the script, not GitHub, ends the run,
+    # and the upload below still happens.
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+
+      # Exits 2 with `missing` filled when any ref has no abstract. The file is
+      # written either way, so the two steps below run either way.
+      - name: Fetch abstracts
+        timeout-minutes: 20
+        run: npm run fetch:abstracts -- --out citation-abstracts.json
+
+      - name: Summarize
+        if: always()
+        run: |
+          if [ ! -f citation-abstracts.json ]; then
+            echo "No citation-abstracts.json was written — see the Fetch abstracts step." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          jq -r '"## citation-abstracts\n\n| | refs |\n|---|---|\n| with an abstract (`count`) | \(.count) |\n| `missing` | \(.missing | length) |"' \
+            citation-abstracts.json >> "$GITHUB_STEP_SUMMARY"
+
+      # `if: always()` so a partial file is still uploaded, and its `missing`
+      # list can be read and the rest of it used.
+      - name: Upload abstracts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: citation-abstracts
+          path: web/citation-abstracts.json
+          retention-days: 30
+          if-no-files-found: error
