@@ -383,9 +383,14 @@ export function sortFailures(urls, results) {
   return { blocked, throttled, unverifiable, real };
 }
 
+const answered403 = (r) => !r.ok && r.status === 403;
+
+/** A page that got no answer to read: no response at all, or still throttled after the retries (#586). */
+const neutral = (r) => !r.ok && (r.status === 0 || THROTTLED.has(r.status));
+
 /**
- * Hosts that answered EVERY page with 403, two pages or more: a host refusing
- * us, not that many dead pages (#577).
+ * Hosts that answered 403 on two pages or more and answered nothing else: a
+ * host refusing us, not that many dead pages (#577, #586).
  *
  * The links run of 28 Nov 2026 reported 46 d2l.ai pages as dead, index.html
  * among them, every one HTTP 403 — while each of them loaded for a reader.
@@ -397,9 +402,16 @@ export function sortFailures(urls, results) {
  * 403 cannot be told from a page that really went away behind one, so a host
  * with a single page is never excused. A host whose other pages answer is
  * plainly talking to us, so its 403s are claims about those pages and stay
- * dead. Only a host that refused every one of two or more requests is refusing
- * us rather than the page. A page is one request — one fetch per page (#373) —
- * so the count is pages, which is what the 46 above counts.
+ * dead. Only a host that refused two or more requests, and answered no other
+ * page, is refusing us rather than the page. A page is one request — one fetch
+ * per page (#373) — so the count is pages, which is what the 46 above counts.
+ *
+ * A PAGE THAT GOT NO ANSWER IS NEUTRAL (Ajay, 6 Dec, #586). No response at all
+ * (status 0, a timeout) or a 429/503 that outlasted `politeFetch`'s retries says
+ * nothing about the host's opinion of us, so it neither breaks a refusal nor
+ * counts toward the two. Without that, one timeout among 45 403s brought back
+ * the exact false report #577 fixed. Neutral pages are not in `urls`: they keep
+ * their own verdicts, and only the 403s are the refusal.
  *
  * Read after every fetch has finished, because a refusal belongs to the host:
  * no single verdict can see it.
@@ -418,16 +430,18 @@ export function refusingHosts(results) {
 
   const refusing = [];
   for (const [host, pages] of byHost) {
-    if (pages.length >= 2 && pages.every(([, r]) => !r.ok && r.status === 403)) {
-      refusing.push({ host, urls: pages.map(([url]) => url), status: 403 });
+    const refused = pages.filter(([, r]) => answered403(r));
+    if (refused.length >= 2 && pages.every(([, r]) => answered403(r) || neutral(r))) {
+      refusing.push({ host, urls: refused.map(([url]) => url), status: 403 });
     }
   }
   return refusing;
 }
 
 /**
- * The verdicts again, with every page on a refusing host marked `throttled` —
- * unverified, never dead (#577). `sortFailures` then files those pages beside
+ * The verdicts again, with every 403 on a refusing host marked `throttled` —
+ * unverified, never dead (#577). A neutral page beside them is not in the
+ * refusal and keeps the verdict it came back with (#586). `sortFailures` then files those pages beside
  * 429 and 503, and the exit code follows from that: 2 when nothing else failed,
  * 1 when something really is gone.
  *
@@ -549,21 +563,35 @@ async function main() {
   }
 
   if (throttled.length > 0) {
-    const affected = throttled.reduce((n, url) => n + groups.get(url).length, 0);
-    const ok = verifiedCount(results);
     // A REFUSING HOST IS NAMED ONCE (#577). Forty-six lines of "HTTP 403" is
     // the shape that read as forty-six dead pages in the first place.
     const refused = new Set(refusing.flatMap((h) => h.urls));
+    // A PAGE THAT GOT NO RESPONSE ON A REFUSING HOST IS LISTED HERE (#586).
+    // It keeps its own verdict rather than joining the refusal, and the
+    // "answered nothing" section above only names a host whose every failure
+    // was silent, which a refusing host never is — so without this line the
+    // page would be in no section and no count at all.
+    const silentOn = (host) => blocked.filter((url) => hostOf(url) === host);
+    const declined = [...throttled, ...refusing.flatMap((h) => silentOn(h.host))];
+    const affected = declined.reduce((n, url) => n + groups.get(url).length, 0);
+    const ok = verifiedCount(results);
     const lines = [
-      ...refusing.map(
-        (h) => `  ${h.host} refused all ${h.urls.length} requests (HTTP ${h.status}) — unverified, not dead`,
-      ),
+      ...refusing.flatMap((h) => {
+        // "all 46" stays the wording when there is nothing else on the host,
+        // so the 28 Nov and 6 Dec reports read as they did.
+        const pages = [...results.keys()].filter((url) => hostOf(url) === h.host).length;
+        const count = pages === h.urls.length ? `all ${pages}` : `${h.urls.length} of ${pages}`;
+        return [
+          `  ${h.host} refused ${count} requests (HTTP ${h.status}) — unverified, not dead`,
+          ...silentOn(h.host).map((url) => `  ${url} — no response, unverified`),
+        ];
+      }),
       ...throttled
         .filter((url) => !refused.has(url))
         .map((url) => `  ${url} — HTTP ${results.get(url).status}, after retrying`),
     ];
     console.error(
-      `\n${throttled.length} page(s) were declined by their host and NOT verified:\n` +
+      `\n${declined.length} page(s) were declined by their host and NOT verified:\n` +
         lines.join('\n') +
         `\n\nThat is a host declining to answer, NOT a broken link — nothing here says a page is gone,\n` +
         `so do not remove the entries. ${ok} of ${results.size} page(s) verified; ` +
