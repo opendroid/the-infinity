@@ -80,7 +80,10 @@ describe('the network half is off the pull request and still exists (#489)', () 
     // authoring sandboxes deny youtube.com. That now happens here, weekly.
     const runs = invocations(LINKS, 'check:explainers');
     expect(runs, 'links.yml no longer runs check:explainers').toHaveLength(1);
-    expect(runs[0], 'links.yml must run it in full — no --offline, no --fast').toBe('');
+    // In full — no --offline, no --fast. `--warn-unverified` is the one flag it
+    // carries (#591): it changes the exit code of an incomplete run, not what
+    // is fetched, so it is pinned exactly rather than merely allowed.
+    expect(runs[0], 'links.yml must run it in full — no --offline, no --fast').toBe('-- --warn-unverified');
   });
 
   it('links.yml still sweeps the citations too', () => {
