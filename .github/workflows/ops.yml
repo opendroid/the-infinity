@@ -37,7 +37,7 @@ env:
   PROJECT_ID: the-infinity-ai
   REGION: us-west1
   SERVICE: api
-  GO_VERSION: '1.27'
+  GO_VERSION: '1.27.5'
 
 jobs:
   ops:
