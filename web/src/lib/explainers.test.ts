@@ -502,13 +502,13 @@ describe('the command line, against a host refusing every request (#577)', () =>
   // runs it from web/ (CLAUDE.md §7), so a fixture corpus is a directory with
   // a web/ beside its content/.
   const script = join(process.cwd(), 'scripts', 'check-explainers.mjs');
-  const run = (cwd: string, stubs: Record<string, string> = {}) =>
-    spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, script], {
+  const run = (cwd: string, stubs: Record<string, string> = {}, args: string[] = []) =>
+    spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, script, ...args], {
       cwd,
       encoding: 'utf8',
       env: { ...process.env, STUB_0: '', STUB_403: '', STUB_404: '', STUB_429: '', ...stubs },
     });
-  const fixture = (stubs?: Record<string, string>) => run(join(corpus, 'web'), stubs);
+  const fixture = (stubs?: Record<string, string>, args?: string[]) => run(join(corpus, 'web'), stubs, args);
 
   // The unverified section's heading and list, up to the blank line that ends
   // it — so "in the same section" is asserted, not merely "somewhere after".
@@ -600,6 +600,61 @@ describe('the command line, against a host refusing every request (#577)', () =>
       `${allPages - pages} of ${allPages} page(s) verified; ${entries} explainer(s) went unverified.`,
     );
     expect(r.stderr).not.toContain('✗');
+  });
+
+  /**
+   * `links` reads unverified as a warning and dead as a failure (#591, Ajay,
+   * 6 Dec). The flag turns exit 2 into exit 0 plus one GitHub annotation, and
+   * touches nothing that exits 1.
+   */
+  describe('--warn-unverified: an unverified page is a warning, a dead one still fails (#591)', () => {
+    const warn = ['--warn-unverified'];
+    const annotations = (stdout: string) =>
+      stdout.split('\n').filter((line) => line.startsWith('::warning title=explainers unverified::'));
+
+    it('all pages verified: exit 0, no warning', () => {
+      const r = fixture({}, warn);
+      expect(r.status).toBe(0);
+      expect(r.stdout).toContain('✓ 9 explainer(s) across 7 page(s) verified by title');
+      expect(r.stdout + r.stderr).not.toContain('::warning');
+    });
+
+    it('a host refusing every request: exit 0, one warning naming the host and the count', () => {
+      const r = fixture({ STUB_403: 'd2l.ai' }, warn);
+      expect(r.status).toBe(0);
+      expect(annotations(r.stdout)).toEqual(['::warning title=explainers unverified::2 page(s) unverified: d2l.ai']);
+      // The report is the same one exit 2 prints.
+      expect(unverified(r.stderr)).toEqual([
+        '2 page(s) were declined by their host and NOT verified:',
+        '  d2l.ai refused all 2 requests (HTTP 403) — unverified, not dead',
+      ]);
+      expect(r.stdout).not.toContain('✓');
+    });
+
+    it('the same refusal without the flag still exits 2, with no warning', () => {
+      const r = fixture({ STUB_403: 'd2l.ai' });
+      expect(r.status).toBe(2);
+      expect(r.stdout + r.stderr).not.toContain('::warning');
+    });
+
+    it.each([
+      ['a lone 403', { STUB_403: `d2l.ai,${distill}` }, distill],
+      ['a 404', { STUB_403: 'd2l.ai', STUB_404: lstm }, lstm],
+    ])('a dead page (%s) beside a refusing host: exit 1, flag or not', (_, stubs, gone) => {
+      const r = fixture(stubs, warn);
+      expect(r.status).toBe(1);
+      expect(r.stderr).toContain(`✗ ${gone}`);
+      expect(r.stderr).toContain('d2l.ai refused all 2 requests (HTTP 403) — unverified, not dead');
+      expect(r.stdout + r.stderr).not.toContain('::warning');
+    });
+
+    it('429 on every page of a host: exit 0 with the warning', () => {
+      const r = fixture({ STUB_429: 'jalammar.github.io' }, warn);
+      expect(r.status).toBe(0);
+      expect(annotations(r.stdout)).toEqual([
+        '::warning title=explainers unverified::3 page(s) unverified: jalammar.github.io',
+      ]);
+    });
   });
 
   /**

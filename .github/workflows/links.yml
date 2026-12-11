@@ -72,14 +72,21 @@ jobs:
       # already refused — a corpus with none of them makes no API calls at all.
       #
       # Without the secret the check still runs and reports those entries as
-      # UNVERIFIABLE rather than invented, exiting 2 like any incomplete run. So
+      # UNVERIFIABLE rather than invented, a warning like any incomplete run. So
       # an unset secret degrades to a visible gap instead of a false accusation
       # against a live lecture, which is the failure #493 was filed for.
+      #
+      # UNVERIFIED IS A WARNING HERE, DEAD IS A FAILURE (#591). d2l.ai refuses
+      # GitHub's runners with 403 on every page, every week, so exit 2 turned
+      # this job red on pages that load for readers — and a failure people learn
+      # to ignore is worse than none. `--warn-unverified` prints the same report
+      # plus one `::warning` annotation naming the hosts, and exits 0 when
+      # nothing is dead. A dead or wrong link still exits 1 and fails the step.
       - name: Verify explainers
         timeout-minutes: 20
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        run: npm run check:explainers
+        run: npm run check:explainers -- --warn-unverified
 
       # IDENTITY, NOT RESOLVABILITY (#558). A real-but-wrong paper resolves, so
       # the sweep below passes it, and it is the defect verification has found

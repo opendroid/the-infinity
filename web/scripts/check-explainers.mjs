@@ -5,6 +5,7 @@
  *   node scripts/check-explainers.mjs            # structural checks + network
  *   node scripts/check-explainers.mjs --offline  # structural checks only
  *   node scripts/check-explainers.mjs --fast     # skip hosts that ask a crawl-delay
+ *   node scripts/check-explainers.mjs --warn-unverified  # exit 0 + a warning when nothing is dead (#591)
  *
  * THIS IS A STRONGER CHECK THAN check:citations, AND THAT IS THE POINT.
  *
@@ -55,6 +56,7 @@ const NODES_DIR = join(ROOT, 'content/nodes');
 
 const OFFLINE = process.argv.includes('--offline');
 const FAST = process.argv.includes('--fast');
+const WARN_UNVERIFIED = process.argv.includes('--warn-unverified');
 
 export function readExplainers() {
   return readdirSync(NODES_DIR)
@@ -459,6 +461,37 @@ export function markRefusals(results, refusing) {
   return marked;
 }
 
+/**
+ * The one GitHub annotation `--warn-unverified` prints in place of exit 2 (#591).
+ *
+ * Pages, not entries, because a page is what a host declined; hosts once each,
+ * sorted, so the same run reads the same way every Sunday.
+ *
+ * @param {string[]} urls every page left unverified
+ */
+export function unverifiedWarning(urls) {
+  const hosts = [...new Set(urls.map(hostOf))].sort();
+  return `::warning title=explainers unverified::${urls.length} page(s) unverified: ${hosts.join(', ')}`;
+}
+
+/**
+ * Where a run that checked everything it could, and found nothing dead, ends.
+ *
+ * EXIT 2 BY DEFAULT, because work was left undone and nobody asked to skip it
+ * (#390, #408). `links` passes `--warn-unverified` (Ajay, 6 Dec, #591): d2l.ai
+ * refusing GitHub's runners every week made the job red on pages that load for
+ * readers, and a failure people learn to ignore is worse than none. So there
+ * an unverified page is a warning and a dead one is still red — exit 1 is made
+ * before this is ever reached, flag or no flag.
+ *
+ * @param {string[]} urls every page left unverified
+ */
+function incomplete(urls) {
+  if (!WARN_UNVERIFIED) process.exit(2);
+  console.log(unverifiedWarning(urls));
+  process.exit(0);
+}
+
 async function main() {
   const explainers = readExplainers();
   const problems = structuralProblems(explainers);
@@ -559,7 +592,7 @@ async function main() {
     // a check that goes green because it could not look is PLAN.md §8's named
     // failure. A genuine 404 alongside it makes this false, and exit 1 below
     // reports the dead page instead.
-    if (everyFailureWasSilent(results)) process.exit(2);
+    if (everyFailureWasSilent(results)) incomplete(blocked);
   }
 
   if (throttled.length > 0) {
@@ -625,7 +658,7 @@ async function main() {
   // the same reading #390 gave an unreachable host. An unverifiable video is
   // the same shape: work left undone, and a check that goes green because it
   // could not look is PLAN.md §8's named failure.
-  if (throttled.length > 0 || unverifiable.length > 0) process.exit(2);
+  if (throttled.length > 0 || unverifiable.length > 0) incomplete([...blocked, ...throttled, ...unverifiable]);
 
   // Counted over the pages actually reached. A --fast run that reported the
   // corpus size would be claiming the entries it skipped.
