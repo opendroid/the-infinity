@@ -388,20 +388,20 @@ describe('a host refusing every request is not that many dead pages (#577)', () 
     expect(sorted(results).real).toEqual([adam, index]);
   });
 
-  it('counts a page that got no response as not answering 403, so the 403s beside it stay dead', () => {
-    // #577's first acceptance test read as written: EVERY page answered 403.
-    // Whether a timeout should cancel a refusal is a question on the pull
-    // request; if the answer changes, this is the test that changes with it.
+  it('reads a page that got no response as neutral, so the 403s beside it are still the host refusing (#586)', () => {
+    // Flipped by #586 (Ajay, 6 Dec): a timeout neither breaks a refusal nor
+    // joins it. The 403s are the refusal; the timeout keeps its own verdict.
     const extra = 'https://d2l.ai/chapter_optimization/sgd.html';
     const results = verdicts([
       [adam, { ok: false, status: 403 }],
       [index, { ok: false, status: 403 }],
       [extra, { ok: false, status: 0 }],
     ]);
-    expect(refusingHosts(results)).toEqual([]);
-    const { blocked, real } = sorted(results);
-    expect(real).toEqual([adam, index]);
+    expect(refusingHosts(results)).toEqual([{ host: 'd2l.ai', urls: [adam, index], status: 403 }]);
+    const { blocked, throttled, real } = sorted(results);
+    expect(throttled).toEqual([adam, index]);
     expect(blocked).toEqual([extra]);
+    expect(real).toEqual([]);
   });
 });
 
@@ -411,8 +411,9 @@ describe('a host refusing every request is not that many dead pages (#577)', () 
  *
  * A preload stands in for the network. Every page answers 200 with the title
  * its node recorded — oEmbed answers with the recorded title and author — unless
- * STUB_403, STUB_404 or STUB_429 names its url or its host; robots.txt answers
- * 404; every timer fires at once. So nothing here reaches anything, and the
+ * STUB_403, STUB_404 or STUB_429 names its url or its host, or STUB_0 does, and
+ * then the request gets no response at all; robots.txt answers 404; every timer
+ * fires at once. So nothing here reaches anything, and the
  * 429 retries cost no time.
  *
  * The fixture has one host per rule, and two of them have more entries than
@@ -450,6 +451,7 @@ describe('the command line, against a host refusing every request (#577)', () =>
       '  const url = String(input);',
       '  const u = new URL(url);',
       "  if (u.pathname === '/robots.txt') return new Response('', { status: 404 });",
+      "  if (named('STUB_0', url)) throw new TypeError('fetch failed');",
       '  for (const status of [403, 404, 429]) {',
       "    if (named('STUB_' + status, url)) return new Response('', { status });",
       '  }',
@@ -504,7 +506,7 @@ describe('the command line, against a host refusing every request (#577)', () =>
     spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, script], {
       cwd,
       encoding: 'utf8',
-      env: { ...process.env, STUB_403: '', STUB_404: '', STUB_429: '', ...stubs },
+      env: { ...process.env, STUB_0: '', STUB_403: '', STUB_404: '', STUB_429: '', ...stubs },
     });
   const fixture = (stubs?: Record<string, string>) => run(join(corpus, 'web'), stubs);
 
@@ -598,5 +600,73 @@ describe('the command line, against a host refusing every request (#577)', () =>
       `${allPages - pages} of ${allPages} page(s) verified; ${entries} explainer(s) went unverified.`,
     );
     expect(r.stderr).not.toContain('✗');
+  });
+
+  /**
+   * A page with no answer is neutral (#586, decided by Ajay on #584, 6 Dec).
+   *
+   * The numbers are the issue's own: 45 403s and one more page, on a host of 46,
+   * because that is the d2l.ai run one timeout would have turned back into 45
+   * dead pages. jalammar carries four pages of its own, for the case where the
+   * only 403 on a host sits beside timeouts and nothing else.
+   */
+  describe('a page that got no answer neither breaks a refusal nor counts toward one (#586)', () => {
+    const book = Array.from({ length: 46 }, (_, i) => `https://d2l.ai/chapter_${String(i).padStart(2, '0')}/index.html`);
+    const posts = ['transformer', 'bert', 'gpt2', 'word2vec'].map((p) => `https://jalammar.github.io/illustrated-${p}/`);
+    const last = book[45] ?? '';
+    const refusals = book.slice(0, 45).join(',');
+
+    const big = join(dir, 'big');
+    mkdirSync(join(big, 'content', 'nodes'), { recursive: true });
+    mkdirSync(join(big, 'web'));
+    writeFileSync(
+      join(big, 'content', 'nodes', 'fixture-big.json'),
+      JSON.stringify({
+        id: 'fixture-big',
+        explainers: [
+          ...book.map((url, i) => read(url, `Dive into Deep Learning, chapter ${String(i).padStart(2, '0')}`)),
+          ...posts.map((url, i) => read(url, `The Illustrated Post ${i}`)),
+        ],
+      }),
+    );
+    const bigRun = (stubs: Record<string, string>) => run(join(big, 'web'), stubs);
+
+    it('45 × 403 and 1 timeout: the host is refusing, the timeout is listed on its own, exit 2', () => {
+      const r = bigRun({ STUB_403: refusals, STUB_0: last });
+      expect(r.status).toBe(2);
+      expect(unverified(r.stderr)).toEqual([
+        '46 page(s) were declined by their host and NOT verified:',
+        '  d2l.ai refused 45 of 46 requests (HTTP 403) — unverified, not dead',
+        `  ${last} — no response, unverified`,
+      ]);
+      expect(r.stderr).toContain('4 of 50 page(s) verified; 46 explainer(s) went unverified.');
+      expect(r.stderr).not.toContain('✗');
+    });
+
+    it('45 × 403 and 1 × 429: the host is refusing, the 429 keeps its own verdict, exit 2', () => {
+      const r = bigRun({ STUB_403: refusals, STUB_429: last });
+      expect(r.status).toBe(2);
+      expect(unverified(r.stderr)).toEqual([
+        '46 page(s) were declined by their host and NOT verified:',
+        '  d2l.ai refused 45 of 46 requests (HTTP 403) — unverified, not dead',
+        `  ${last} — HTTP 429, after retrying`,
+      ]);
+      expect(r.stderr).not.toContain('✗');
+    });
+
+    it('1 × 403 and 3 timeouts: not refusing — timeouts never count toward the two, so the 403 stays dead, exit 1', () => {
+      const [lone, ...silent] = posts;
+      const r = bigRun({ STUB_403: lone ?? '', STUB_0: silent.join(',') });
+      expect(r.status).toBe(1);
+      expect(r.stderr).toContain(`✗ ${lone}\n      HTTP 403`);
+      expect(r.stderr).not.toContain('refused');
+    });
+
+    it('45 × 403 and 1 × 200: not refusing — a page that answers breaks it, so all 45 stay dead, exit 1', () => {
+      const r = bigRun({ STUB_403: refusals });
+      expect(r.status).toBe(1);
+      expect(r.stderr.match(/✗ https:\/\/d2l\.ai\//g)).toHaveLength(45);
+      expect(r.stderr).not.toContain('refused');
+    });
   });
 });
