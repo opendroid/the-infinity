@@ -29,7 +29,7 @@
         "step": 1
       }
     ],
-    "caption": "Query-passage scores across a batch, with the true pair on the diagonal. Drag the batch size to watch the in-batch negatives multiply."
+    "caption": "Queries against passages, true pairs on the diagonal; the outlines are negatives too. Drag the batch size to watch negatives multiply."
   },
   "edges": {
     "requires": [

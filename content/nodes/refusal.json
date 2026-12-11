@@ -29,7 +29,7 @@
         "step": 0.25
       }
     ],
-    "caption": "Requests that should be declined against ones that should not, by how the model scores them. Drag the threshold up to watch refusals of genuinely harmful requests rise and refusals of harmless ones rise with them — the pair moves together, which is why one number says nothing."
+    "caption": "Requests that should be declined against ones that should not, by the model's score; everything right of the cut is refused. Drag the threshold up to watch refusals of harmful and of harmless requests fall together — the pair moves as one, which is why one number says nothing."
   },
   "edges": {
     "requires": [

@@ -28,7 +28,7 @@
         "step": 1000
       }
     ],
-    "caption": "How the same text divides into tokens at one vocabulary size and another. Drag the vocabulary up to watch sequences shorten as the table grows."
+    "caption": "Each word's share of a sentence's tokens, most split first. Drag the vocabulary up to watch the right group even out as rare words split less."
   },
   "edges": {
     "requires": [],

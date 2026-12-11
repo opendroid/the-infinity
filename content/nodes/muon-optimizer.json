@@ -29,7 +29,7 @@
         "step": 1
       }
     ],
-    "caption": "Singular values of the raw momentum buffer beside the same buffer after orthogonalization. Drag the Newton–Schulz step count to watch a steep spectrum flatten toward one."
+    "caption": "Singular values of the raw momentum buffer beside the same buffer orthogonalized. Drag the Newton–Schulz step count up to watch the steep spectrum flatten to its mean."
   },
   "edges": {
     "requires": [

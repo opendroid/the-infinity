@@ -30,7 +30,7 @@
         "step": 0.05
       }
     ],
-    "caption": "Loss against training progress at a fixed data budget. Drag the model size up to watch the floor fall — and watch how little the last doubling buys, which is what a data constraint looks like from inside a training run."
+    "caption": "Loss against training progress at a fixed data budget. Drag the model size up to watch the floor fall — and watch how little the last doubling buys."
   },
   "edges": {
     "requires": [

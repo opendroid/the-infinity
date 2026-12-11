@@ -28,7 +28,7 @@
         "step": 1
       }
     ],
-    "caption": "The token distribution before truncation and after, renormalised. Drag k to watch the tail disappear and the remaining mass redistribute."
+    "caption": "Tokens, likeliest first, by how often sampling picks each. Drag k up to watch the right group flatten as more tokens share the picks."
   },
   "edges": {
     "requires": [

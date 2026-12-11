@@ -29,7 +29,7 @@
         "step": 1
       }
     ],
-    "caption": "Image-text similarity across a batch, with matched pairs on the diagonal. Drag the batch size to watch the negatives multiply."
+    "caption": "Images against texts, matches on the diagonal; outlines are negatives too. Drag the batch size to watch negatives multiply."
   },
   "edges": {
     "requires": [

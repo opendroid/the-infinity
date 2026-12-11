@@ -29,7 +29,7 @@
         "step": 0.25
       }
     ],
-    "caption": "Inputs the model gets wrong, against inputs it gets right, ranked by its own confidence; everything left of the cut goes to a person. Drag the cut right to send fewer — the false alarms fall and so does the share of real mistakes caught. No cut removes both."
+    "caption": "Inputs the model gets wrong, against inputs it gets right, by how unsure it is; everything right of the cut goes to a person. Drag the cut right to send fewer — the false alarms fall and so do the real mistakes caught. No cut removes both."
   },
   "edges": {
     "requires": [

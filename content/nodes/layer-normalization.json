@@ -28,7 +28,7 @@
         "step": 0.1
       }
     ],
-    "caption": "Activations across features before and after normalization. Drag the spread to see how far the raw signal can drift and still arrive at the same normalized scale."
+    "caption": "Each position's activation scale, before normalization and after. Drag the spread up to watch the right group pulled level: every position brought to one scale."
   },
   "edges": {
     "requires": [],

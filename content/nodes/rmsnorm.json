@@ -28,7 +28,7 @@
         "step": 0.1
       }
     ],
-    "caption": "Feature magnitudes before and after rescaling by their root mean square. Drag the spread to watch inputs of very different scale arrive at the same normalized one."
+    "caption": "Each token's activation size, largest first, before rescaling by root mean square and after. Drag the spread up to watch the right group pulled level."
   },
   "edges": {
     "requires": [

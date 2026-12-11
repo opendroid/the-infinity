@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -238,5 +238,48 @@ describe('the real entry point', () => {
     const short = spawnSync(process.execPath, [SCRIPT, path, 'router-dispatch'], { encoding: 'utf8' });
     expect(short.status).toBe(1);
     expect(short.stderr).toContain('missing: "');
+  });
+});
+
+describe('docs/audits/figure-captions.md itself (#596)', () => {
+  const AUDIT = fileURLToPath(new URL('../../../docs/audits/figure-captions.md', import.meta.url));
+  const markdown = readFileSync(AUDIT, 'utf8');
+  const { rows } = auditRows(markdown);
+  const HEADING = /^### `([a-z-]+)` — (\d+) nodes: (\d+) pass, (\d+) flag$/gm;
+  const headings = [...markdown.matchAll(HEADING)].map(([, template, nodes, pass, flag]) => ({
+    template: template ?? '',
+    counts: { nodes: Number(nodes), pass: Number(pass), flag: Number(flag) },
+  }));
+
+  it('states counts in each template heading that match its rows', () => {
+    // Without this a rewrite can turn rows to pass and leave the heading
+    // promising flags, or the reverse — the counts are read before the rows.
+    expect(headings.map((h) => h.template)).toEqual([
+      'update-spectrum',
+      'loss-curve',
+      'attention-heatmap',
+      'threshold-sweep',
+      'router-dispatch',
+    ]);
+    for (const { template, counts } of headings) {
+      const mine = rows.filter((r) => r.template === template);
+      expect({ template, counts }).toEqual({
+        template,
+        counts: {
+          nodes: mine.length,
+          pass: mine.filter((r) => r.verdict === 'pass').length,
+          flag: mine.filter((r) => r.verdict === 'flag').length,
+        },
+      });
+    }
+  });
+
+  it('leaves no flag under the five templates whose confirmed captions #596 rewrote', () => {
+    // Every flag here was confirmed on #567, so one still standing is a caption
+    // the issue said to fix and did not.
+    const left = rows
+      .filter((r) => headings.some((h) => h.template === r.template) && r.verdict === 'flag')
+      .map((r) => `${r.template}/${r.id} (line ${r.line})`);
+    expect(left).toEqual([]);
   });
 });

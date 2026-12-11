@@ -29,7 +29,7 @@
         "step": 2
       }
     ],
-    "caption": "Nodes against the neighbours they attend over, nothing masked within the neighbourhood. Drag the neighbour count up to watch each node's fixed attention budget spread thinner — the softmax sums to one however many arrive."
+    "caption": "Nodes against the neighbours they attend over, nothing masked within the neighbourhood. Drag the neighbour count up to add columns — each row's softmax still sums to one however many arrive."
   },
   "edges": {
     "requires": [

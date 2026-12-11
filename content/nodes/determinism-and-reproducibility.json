@@ -28,7 +28,7 @@
         "step": 0.25
       }
     ],
-    "caption": "Where the same configuration's final loss lands, run many times: on the left with every source of nondeterminism pinned, on the right with them live. Drag the nondeterminism up to watch one outcome spread into a range — and read the width, because that is the bar an improvement has to clear."
+    "caption": "How often repeated runs of one configuration land on each final loss, commonest first. Drag the nondeterminism up to watch the right group flatten as the runs spread across outcomes — that spread is the bar an improvement has to clear."
   },
   "edges": {
     "requires": [

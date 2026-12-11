@@ -31,7 +31,7 @@
         "step": 0.05
       }
     ],
-    "caption": "Loss in full precision against loss once the rounding is applied. Drag the quantisation severity up to watch the two separate — training with the gap in the loop is what pulls the second curve back down."
+    "caption": "Loss in full precision against loss once the rounding is applied. Drag the quantisation severity up to watch the dashed curve pull away after a third of the run — the gap this training exists to close."
   },
   "edges": {
     "requires": [

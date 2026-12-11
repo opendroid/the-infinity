@@ -28,7 +28,7 @@
         "step": 0.05
       }
     ],
-    "caption": "Activations before and after units are dropped and the survivors rescaled. Drag the rate to watch the representation thin out while its expected size holds."
+    "caption": "How much the network leans on each unit, without dropout and with it. Drag the rate up to watch the right group even out, the work spread across every unit."
   },
   "edges": {
     "requires": [],

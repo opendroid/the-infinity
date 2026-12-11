@@ -30,7 +30,7 @@
         "step": 0.05
       }
     ],
-    "caption": "Every node against every other, plus one virtual node joined to all of them. Drag the virtual node's pull up to watch traffic route through it — a graph transformer adds exactly such a node, which is how two distant nodes reach each other in a single hop."
+    "caption": "Every node against every other, nothing masked, so any two connect in one hop. Drag the pull up to watch the first column brighten in every row: one node becoming the hub most traffic routes through."
   },
   "edges": {
     "requires": [

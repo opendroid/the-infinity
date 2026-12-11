@@ -28,7 +28,7 @@
         "step": 1
       }
     ],
-    "caption": "Token frequencies before merging and after, ordered most common first. Drag the merge count to watch frequent pairs fuse and the distribution redistribute."
+    "caption": "Symbol frequencies before merging and after, most common first. Drag the merge count up to watch the right group even out as the commonest pairs fuse."
   },
   "edges": {
     "requires": [

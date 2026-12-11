@@ -27,7 +27,7 @@
         "step": 1
       }
     ],
-    "caption": "Scores a judge gives the same pair in each presentation order. Drag to average over swapped orders and watch position bias cancel."
+    "caption": "Eight answers' judge scores, as shown and averaged over swapped orders. Drag to watch the right group even out as bias cancels."
   },
   "edges": {
     "requires": [

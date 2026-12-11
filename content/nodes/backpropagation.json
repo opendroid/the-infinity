@@ -28,7 +28,7 @@
         "step": 2
       }
     ],
-    "caption": "Gradient magnitude arriving at each layer, at the output and back at the input. Drag the depth to watch the signal attenuate as it travels."
+    "caption": "Gradient components at the output and at the input. Drag the depth up to watch the right group flatten as the output's shape washes out."
   },
   "edges": {
     "requires": [

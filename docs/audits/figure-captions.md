@@ -221,80 +221,77 @@ down to:
 
 ## Verdicts — five smaller templates (#559)
 
-**131 nodes: 95 pass, 36 flag.**
+**131 nodes: 131 pass, 0 flag.** The 36 flags were confirmed on #567 and their captions rewritten in #596; each such row now reads `rewritten (#567)`.
 
 Within each template, flags come first and then passes, each in alphabetical order.
 
-### `update-spectrum` — 51 nodes: 32 pass, 19 flag
+### `update-spectrum` — 51 nodes: 51 pass, 0 flag
 
 | id | template | verdict | reason |
 |---|---|---|---|
-| backpropagation | update-spectrum | flag | Asks the reader to watch the signal attenuate as depth grows; flattening preserves the total (spectrum.ts:89-93), so the right group's tall bars fall while its short ones rise from 0.45 to 0.65 of the peak and nothing weakens overall. |
-| beam-search | update-spectrum | flag | Calls the groups surviving candidates against pruned ones and promises a wider beam keeps more of the field alive; the groups are the same 8 values before and after flattening (UpdateSpectrum.tsx:73-76, spectrum.ts:93), so nothing is pruned and no candidate survives or dies. |
-| byte-pair-encoding | update-spectrum | flag | Promises frequent pairs fusing as merges rise; both groups always hold the same 8 bars (spectrum.ts:76) and the control only pulls the right group toward its mean (spectrum.ts:93), so no two bars ever combine. |
-| determinism-and-reproducibility | update-spectrum | flag | Says pinned runs land on one outcome that live nondeterminism spreads into a range whose width can be read; the left group is a 12-bar decay from 1 down to 0.22 (spectrum.ts:83-87), not one outcome, and flattening keeps all 12 bars in place (spectrum.ts:76, 93), so no width grows. |
-| dropout | update-spectrum | flag | Promises units dropped and the representation thinning out; the template drops nothing, since every bar is pulled toward the shared mean with a 2% floor (spectrum.ts:93, UpdateSpectrum.tsx:132-135), so the right group evens out and only the preserved total matches the caption. |
-| gradient-clipping | update-spectrum | flag | Says the rest pass through untouched while the outliers are pulled in; every bar moves toward the mean (spectrum.ts:93), so at the default the smallest norm rises from 0.34 to 0.48 of the peak as the largest falls. |
-| knowledge-distillation | update-spectrum | flag | Says the small probabilities are invisible at temperature one; the control runs 0 to 1, so temperature one is its maximum, where t = 1 pulls the right group completely flat (spectrum.ts:56-62, 93) and the small bars are as tall as they ever get. |
-| layer-normalization | update-spectrum | flag | Promises the raw signal drifting while the normalized one keeps its scale; it is the other way round, since the left group reads only the seed and `bars` and never moves (spectrum.ts:83-87), while the right group flattens as `spread` rises (spectrum.ts:93). |
-| llm-as-judge | update-spectrum | flag | Describes the scores one pair gets in each presentation order, which is two scores, but each group draws 8 seeded bars (spectrum.ts:76, 83) and averaging over swaps only flattens the right group (spectrum.ts:93); no pair of order-specific scores is drawn to cancel. |
-| muon-optimizer | update-spectrum | flag | Says the spectrum flattens toward one; bars are scaled so the left group's tallest is 1 (spectrum.ts:86-87) and flattening pulls every bar to the group mean (spectrum.ts:89-93), here 0.67, so the largest singular value falls instead of the rest rising to one. |
-| nucleus-sampling | update-spectrum | flag | Promises a highlighted nucleus and a tail cut away as p falls; every bar is the same violet (UpdateSpectrum.tsx:136), none is ever removed (spectrum.ts:76), and lowering p only returns the right group to the left group's shape (spectrum.ts:56-62, 93). |
-| positional-encoding | update-spectrum | flag | Calls the control the band count, but the number of bands drawn is fixed by `bars` at 8 (UpdateSpectrum.tsx:59, spectrum.ts:76); dragging `frequencies` only flattens the right group (spectrum.ts:93), so no band is added and nothing shows how finely position is resolved. |
-| proximal-policy-optimization | update-spectrum | flag | Says the rest pass through while the largest moves are pulled back to the band; every bar moves toward the shared mean (spectrum.ts:93), so the small ones rise, and there is no band, only the mean they all converge on. |
-| residual-connection | update-spectrum | flag | Asks the reader to drag depth and watch the unaided signal decay while the residual one holds; the unaided (left) group never moves (spectrum.ts:83-87), and the residual (right) group is the one that changes, flattening as depth rises (spectrum.ts:93). |
-| rmsnorm | update-spectrum | flag | Promises inputs of very different scale arriving at one normalized scale; the input (left) group is fixed whatever `spread` is (spectrum.ts:83-87), and the output (right) group is the one that changes, flattening as `spread` rises (spectrum.ts:93). |
-| rotary-position-embedding | update-spectrum | flag | Calls the control a count, but the bars are fixed at 8 (UpdateSpectrum.tsx:59, spectrum.ts:76), and raising `frequencies` flattens the right group toward its mean (spectrum.ts:93), so the spread of rates the caption points at shrinks to nothing at the top of the range. |
-| softmax | update-spectrum | flag | Promises a collapse onto the argmax as temperature falls; the template never sharpens past the left group, since at the control's minimum t is 0 and the right group equals the left (spectrum.ts:56-62, 77), whose smallest bar is still 0.47 of the largest. |
-| tokenization | update-spectrum | flag | Promises sequences shortening as the vocabulary grows; both groups always hold 8 bars (spectrum.ts:76), and raising `vocab` only pulls the right group toward its mean (spectrum.ts:93), so the token count never changes. |
-| top-k-sampling | update-spectrum | flag | Promises the tail disappearing as k changes; no bar is ever removed (spectrum.ts:76, UpdateSpectrum.tsx:132-135), and k only sets how flat the right group is, so at k = 1 it equals the untruncated left group (spectrum.ts:56-62, 93). |
 | adam | update-spectrum | pass | |
 | autoregressive-decoding | update-spectrum | pass | |
+| backpropagation | update-spectrum | pass | rewritten (#567): the right group flattens as depth rises (spectrum.ts:93), read as the output's shape washing out on the way back; nothing claims the signal shrinks. |
 | bayesian-neural-network | update-spectrum | pass | |
+| beam-search | update-spectrum | pass | rewritten (#567): the right group evens out as the beam widens (spectrum.ts:93), read as the search spread over more candidates; nothing is pruned or kept alive on screen. |
+| byte-pair-encoding | update-spectrum | pass | rewritten (#567): the right group evens out as merges rise (spectrum.ts:93), read as symbol frequencies evening out; no bar fuses with another. |
 | calibration | update-spectrum | pass | |
 | conditional-computation | update-spectrum | pass | |
 | contrastive-learning | update-spectrum | pass | Borderline: "positives against negatives" reads as a name for the two groups, which are labelled before and after (UpdateSpectrum.tsx:74-75). Read as describing the scores inside a group, highest first, it fits what is drawn. |
 | cross-entropy-loss | update-spectrum | pass | Borderline: the groups are labelled before and after (UpdateSpectrum.tsx:74-75) and the caption names them prediction and target. Read as left = target and right = prediction, everything it asks the reader to watch is drawn, the loss through the top bar's height. |
 | data-mixing | update-spectrum | pass | |
+| determinism-and-reproducibility | update-spectrum | pass | rewritten (#567): the bars are how often runs land on each outcome, and the right group flattens as nondeterminism rises (spectrum.ts:93); the left is no longer called one outcome. |
+| dropout | update-spectrum | pass | rewritten (#567): the bars are how much the network leans on each unit, and the right group evens out as the rate rises (spectrum.ts:93); no unit is dropped on screen. |
 | entropy | update-spectrum | pass | |
 | feature-attribution | update-spectrum | pass | |
+| gradient-clipping | update-spectrum | pass | rewritten (#567): the bars are each batch's share of the update, so the outliers' share falls as the small ones' rises (spectrum.ts:89-93); nothing passes through untouched. |
+| knowledge-distillation | update-spectrum | pass | rewritten (#567): the right group flattens and its small bars rise as the control goes up (spectrum.ts:56-62, 93); the claim about temperature one, the control's maximum, is gone. |
 | label-smoothing | update-spectrum | pass | |
 | language-imbalance | update-spectrum | pass | |
+| layer-normalization | update-spectrum | pass | rewritten (#567): the right group, after normalization, is the one that moves, pulled level as `spread` rises (spectrum.ts:93); the left never moves and is no longer said to. |
+| llm-as-judge | update-spectrum | pass | rewritten (#567): eight answers' scores (the default `bars`, UpdateSpectrum.tsx:59) and the right group evening out as swaps rise (spectrum.ts:93); no order-specific pair is promised. |
 | logistic-regression | update-spectrum | pass | |
 | low-rank-factorization | update-spectrum | pass | Borderline: the right group is called truncated, but the caption itself says it flattens, which is what is drawn (spectrum.ts:93). Truncation proper, the small singular values dropped, is not something this template can show. |
 | matrix-factorization | update-spectrum | pass | Borderline: the right group is called truncated, but the caption itself says it flattens, which is what is drawn (spectrum.ts:93). Truncation proper, the small singular values dropped, is not something this template can show. |
 | momentum | update-spectrum | pass | |
+| muon-optimizer | update-spectrum | pass | rewritten (#567): the spectrum flattens toward its mean (spectrum.ts:89-93), not toward one. |
+| nucleus-sampling | update-spectrum | pass | rewritten (#567): from the default p of 0.9, where the right group is nearly flat, dragging p down steepens it back to the left group's shape, reached at the minimum (spectrum.ts:56-62, 93); no nucleus is highlighted and no tail cut. |
 | oversmoothing | update-spectrum | pass | |
+| positional-encoding | update-spectrum | pass | rewritten (#567): eight bands, the count `bars` fixes (spectrum.ts:76), and the right group levelling as the control rises, flat at its maximum (spectrum.ts:56-62, 93); no band is added. |
 | probabilistic-forecasting | update-spectrum | pass | |
+| proximal-policy-optimization | update-spectrum | pass | rewritten (#567): the bars are each token's share of the update, so the largest lose share as the rest gain it (spectrum.ts:89-93); no band, and nothing passes through. |
 | quantization | update-spectrum | pass | |
+| residual-connection | update-spectrum | pass | rewritten (#567): the right group, with the residual path, is the one that moves, levelling as depth rises against the fixed left (spectrum.ts:83-93). |
+| rmsnorm | update-spectrum | pass | rewritten (#567): the right group, after rescaling, is pulled level as the control rises (spectrum.ts:93); the input group is no longer said to move. |
+| rotary-position-embedding | update-spectrum | pass | rewritten (#567): the right group's rates converge toward their mean as the control rises (spectrum.ts:93), leaving fewer distinct scales; the control is no longer called a count. |
 | sampling-temperature | update-spectrum | pass | |
 | score-matching | update-spectrum | pass | |
 | seasonality | update-spectrum | pass | |
 | sharpness | update-spectrum | pass | |
 | sim-to-real | update-spectrum | pass | |
+| softmax | update-spectrum | pass | rewritten (#567): only the flattening as temperature rises, order kept (spectrum.ts:93); the collapse onto the argmax, sharper than the left group, is gone. |
 | sparse-autoencoder | update-spectrum | pass | |
 | sparse-retrieval | update-spectrum | pass | |
 | spectrogram | update-spectrum | pass | |
 | text-to-speech | update-spectrum | pass | |
+| tokenization | update-spectrum | pass | rewritten (#567): the bars are each word's share of a sentence's tokens, and the right group evens out as the vocabulary grows (spectrum.ts:89-93); no sequence is said to shorten. |
+| top-k-sampling | update-spectrum | pass | rewritten (#567): the right group flattens as k rises (spectrum.ts:56-62, 93), read as more tokens sharing the picks; no tail disappears. |
 | value-function | update-spectrum | pass | |
 | vector-quantization | update-spectrum | pass | |
 | weight-decay | update-spectrum | pass | |
 | weight-initialization | update-spectrum | pass | |
 
-### `loss-curve` — 33 nodes: 28 pass, 5 flag
+### `loss-curve` — 33 nodes: 33 pass, 0 flag
 
 | id | template | verdict | reason |
 |---|---|---|---|
-| data-scaling-laws | loss-curve | flag | Calls the shrinking gain per doubling what a data constraint looks like; the floor is a pure power law in `params`, 1.4·params^-0.076 (losscurve.ts:96), with no data term, so nothing saturates: the last doubling (20 to 40) lowers the run's end by 0.05 against 0.08 for the first. |
-| early-stopping | loss-curve | flag | Points to "the crossing" as where stopping pays; the held-out line is the training line plus a gap that is never negative (losscurve.ts:148-151), so the two never cross. What turns, at about 80% of the run at the default `holdout`, is the held-out line's own minimum. |
-| probing-classifier | loss-curve | flag | Implies capacity opens the gap between the fitted and held-out lines ("the held-out line trails it"); the held-out line is the fitted line plus a gap set only by `holdout` and the step (losscurve.ts:145-152), so dragging `params` moves both down together and the end gap stays 0.40 from 0.05 to 40. |
-| quantization-aware-training | loss-curve | flag | Says training with the gap in the loop pulls the second curve back down; the dashed line is the main line plus a gap that only widens after the first 32% of the run (losscurve.ts:148-151), so no setting draws it returning toward the first. |
-| sampling-steps | loss-curve | flag | Says capacity stops buying anything past a floor that more sampling steps would lower; the floor keeps falling as 1.4·params^-0.076 across the whole slider (losscurve.ts:96), and the template has no sampling-step parameter, since its x-axis, `step 0` to 1000, is the run's own progress (LossCurve.tsx:6, 121-125). |
 | compute-optimal-training | loss-curve | pass | |
+| data-scaling-laws | loss-curve | pass | rewritten (#567): keeps the falling floor and the shrinking gain per doubling, the run's end dropping 0.079 for the first doubling of `params` and 0.05 from 20 to 40 (losscurve.ts:96); the data-constraint explanation is gone. |
 | diffusion-model | loss-curve | pass | |
 | direct-preference-optimization | loss-curve | pass | |
 | distribution-shift | loss-curve | pass | |
 | dp-sgd | loss-curve | pass | |
+| early-stopping | loss-curve | pass | rewritten (#567): points to the held-out line's own minimum, at 81% of the run at the default `holdout` and 48% at the maximum, instead of a crossing the lines never make (losscurve.ts:148-151). |
 | edge-of-stability | loss-curve | pass | |
 | emergent-abilities | loss-curve | pass | |
 | gradient-boosting | loss-curve | pass | |
@@ -309,9 +306,12 @@ Within each template, flags come first and then passes, each in alphabetical ord
 | overfitting | loss-curve | pass | |
 | perplexity | loss-curve | pass | |
 | pretraining | loss-curve | pass | |
+| probing-classifier | loss-curve | pass | rewritten (#567): both lines fall together as capacity rises and the gap between them holds, 0.405 at the end from `params` 0.05 to 40 (losscurve.ts:145-152). |
+| quantization-aware-training | loss-curve | pass | rewritten (#567): the dashed line pulls away once 32% of the run has passed (losscurve.ts:148-151) and is never said to come back. |
 | regularization | loss-curve | pass | |
 | rlhf | loss-curve | pass | |
 | robustness-accuracy-tradeoff | loss-curve | pass | |
+| sampling-steps | loss-curve | pass | rewritten (#567): the floor drops a little less each doubling, 0.079 for the first and 0.05 from 20 to 40 (losscurve.ts:96), and the caption says the x-axis is training steps, not sampling steps. |
 | scaling-laws | loss-curve | pass | Borderline: step 0 stays at 6 for every `params` (losscurve.ts:97, 109), so "the whole curve" pivots on its first point rather than shifting, though everything after it does move down. |
 | shortcut-learning | loss-curve | pass | |
 | stochastic-gradient-descent | loss-curve | pass | Borderline: "while each step costs more" is not drawn, since `batch` only sets the jitter (losscurve.ts:99), but what the caption asks the reader to watch, the trajectory smoothing, is. |
@@ -319,42 +319,38 @@ Within each template, flags come first and then passes, each in alphabetical ord
 | vision-transformer | loss-curve | pass | |
 | warmup | loss-curve | pass | |
 
-### `attention-heatmap` — 23 nodes: 15 pass, 8 flag
+### `attention-heatmap` — 23 nodes: 23 pass, 0 flag
 
 | id | template | verdict | reason |
 |---|---|---|---|
-| clip | attention-heatmap | flag | Describes image-text similarity across a batch, where every off-diagonal pair is a negative; `lookahead: 0` draws the upper triangle as masked outlines, meaning "cannot see" here (attention.ts:112, AttentionHeatmap.tsx:102-108), so half the negatives appear as pairs never scored. The bright diagonal comes from `decay` penalising only keys left of it (attention.ts:119). |
-| dense-retrieval | attention-heatmap | flag | Describes query-passage scores across a batch with in-batch negatives; `lookahead: 0` draws the upper triangle as masked outlines (attention.ts:112, AttentionHeatmap.tsx:102-108), so half the in-batch negatives appear as pairs never scored. The bright diagonal comes from `decay` penalising only keys left of it (attention.ts:119). |
-| graph-attention | attention-heatmap | flag | Promises each node's fixed budget spreading thinner as neighbours are added; brightness is rescaled to each frame's brightest cell (AttentionHeatmap.tsx:106), so from 10 to 24 neighbours the mean weight per cell falls from 0.10 to 0.04 while mean brightness holds at 0.35 and bright cells per row roughly triple. |
-| graph-transformer | attention-heatmap | flag | Promises one virtual node added and joined to all the others, as how distant nodes reach each other in one hop; `sink` brightens column 0, the first of the 12 nodes rather than an extra one (attention.ts:120), and the grid is unmasked (attention.ts:81, 112), so every node already reads every other directly at any pull. |
-| hidden-markov-model | attention-heatmap | flag | Says raising lookahead lets the model see further back, and that at one the whole of history is the current state; `lookahead` unmasks keys ahead of each row (masked when j > i + lookahead, attention.ts:112) and keys behind are never masked, so at 1 every row reads its entire history plus one step ahead. |
-| induction-head | attention-heatmap | flag | Says the penalty collapses the head onto the token it just passed; the penalty is zero at distance 0 and falls only on keys behind the row (attention.ts:119), so the weight collapses onto each row's own diagonal cell, 92% of it at the top of the range, not onto the cell before it. |
-| optical-flow | attention-heatmap | flag | Promises a single bright cell where each pixel matched, and a cost quadratic in the search radius; scores are seeded noise (attention.ts:118), so each row has two or three comparably bright cells, and the control is `keys`, one column per step (attention.ts:79), so the volume grows linearly in what is dragged. |
-| receptive-field | attention-heatmap | flag | Promises influence concentrating at the centre as decay rises; the grid is unmasked and the penalty falls only on keys behind each row (attention.ts:81, 119), so at the top of the range each row's weight piles onto its diagonal cell and the cells right of it (72% right and 27% on the diagonal, averaged over rows), with no centre. |
 | alibi | attention-heatmap | pass | |
 | attention | attention-heatmap | pass | |
 | attention-sink | attention-heatmap | pass | |
 | automatic-speech-recognition | attention-heatmap | pass | |
 | causal-discovery | attention-heatmap | pass | Borderline: what grows on screen is the n×n grid; the space of candidate graphs, and the data it outgrows, are context the caption adds rather than marks it points at. |
 | causal-masking | attention-heatmap | pass | |
+| clip | attention-heatmap | pass | rewritten (#567): the outlined upper triangle is named as negatives too, not drawn (AttentionHeatmap.tsx:102-108); the diagonal is every row's brightest cell at 4, 8 and 16. |
 | cross-attention | attention-heatmap | pass | |
+| dense-retrieval | attention-heatmap | pass | rewritten (#567): the outlined upper triangle is named as negatives too, not drawn (AttentionHeatmap.tsx:102-108); the diagonal is every row's brightest cell at 4, 8 and 16. |
 | dilated-convolution | attention-heatmap | pass | |
 | dynamic-programming-inference | attention-heatmap | pass | Borderline: each row draws one cell per state (attention.ts:79), so the table widens linearly; the square of the states is the work behind each row, which the caption gives as context, not as something on screen. |
+| graph-attention | attention-heatmap | pass | rewritten (#567): dragging adds columns and each row still sums to one (attention.ts:124-129); no dimming is promised, since brightness is rescaled per frame (AttentionHeatmap.tsx:106). |
+| graph-transformer | attention-heatmap | pass | rewritten (#567): no extra node; the first column brightens in every row as `sink` rises, from 8% of each row's weight at 0 to 94% at the maximum (attention.ts:120), in a grid with nothing masked. |
+| hidden-markov-model | attention-heatmap | pass | rewritten (#567): every key behind a row is always visible and the lookahead unmasks keys ahead of it (attention.ts:112), read as filtering at zero and fixed-lag smoothing above it; at 1 every row but the last sees one step ahead. |
+| induction-head | attention-heatmap | pass | rewritten (#567): each row collapses onto its own diagonal cell, 92% of its weight at the top of the range (attention.ts:119), not onto the token before it. |
 | long-range-dependency | attention-heatmap | pass | |
 | masked-language-modeling | attention-heatmap | pass | |
 | multi-head-attention | attention-heatmap | pass | |
+| optical-flow | attention-heatmap | pass | rewritten (#567): rows shaded by match with no single bright cell promised, and dragging adds one candidate column per step (attention.ts:79); the quadratic cost claim is gone. |
 | query-key-value | attention-heatmap | pass | |
+| receptive-field | attention-heatmap | pass | rewritten (#567): each row's weight drains from the keys left of it, 47% to 2% across the range (attention.ts:119); no centre is promised. |
 | self-attention | attention-heatmap | pass | |
 | streaming-asr | attention-heatmap | pass | |
 
-### `threshold-sweep` — 22 nodes: 18 pass, 4 flag
+### `threshold-sweep` — 22 nodes: 22 pass, 0 flag
 
 | id | template | verdict | reason |
 |---|---|---|---|
-| needle-in-a-haystack | threshold-sweep | flag | Says dragging distinctiveness up makes the task trivial; the control is `separation`, which only pulls the found and not-found humps apart on an axis the caption already calls distinctiveness, while the share of contexts where the model finds the target stays at `base_rate` 0.5 (threshold.ts:72-78, 118). |
-| refusal | threshold-sweep | flag | Says raising the threshold makes refusals of harmful and harmless requests both rise; the template's contract is the reverse, since everything right of the cut is flagged and raising it flags fewer of both (threshold.ts:10-13, 125-126): across the slider caught falls from 150 to 3 and false alarms from 823 to 1. |
-| selective-prediction | threshold-sweep | flag | Says everything left of the cut goes to a person; the template flags everything right of the cut and labels the left `let through` (threshold.ts:125-126, ThresholdSweep.tsx:106-110), and it draws the mistakes, the population to be caught, at the high-confidence end. |
-| semi-supervised-learning | threshold-sweep | flag | Says every pseudo-label kept below the threshold is trained on as though it were real; in the template the kept side is right of the cut, labelled `flagged` (threshold.ts:125-126, ThresholdSweep.tsx:106-110), and what lies below the cut is discarded. |
 | canary-rollout | threshold-sweep | pass | |
 | dangerous-capability-evaluation | threshold-sweep | pass | Borderline: the slider reads `separation` and the caption says "elicitation effort", the cause rather than the quantity in content/schema/README.md's terms, but it also says what moves ("watch them separate"), which the metaphor rule allows. |
 | early-exit | threshold-sweep | pass | |
@@ -365,12 +361,16 @@ Within each template, flags come first and then passes, each in alphabetical ord
 | impossibility-result | threshold-sweep | pass | |
 | membership-in-training-data | threshold-sweep | pass | Borderline: the template always draws the population to be flagged as the right-hand, higher-scoring hump (threshold.ts:107-110), so with surprise as the axis the training documents sit at the more surprising end. The caption never says which end, so the figure misleads without the caption claiming anything it cannot show. |
 | model-routing | threshold-sweep | pass | |
+| needle-in-a-haystack | threshold-sweep | pass | rewritten (#567): keeps the humps pulling apart and drops the task becoming trivial; the axis is now the model's score, not a second name for the control. |
 | online-experiment | threshold-sweep | pass | |
 | online-learning | threshold-sweep | pass | |
 | out-of-distribution-detection | threshold-sweep | pass | |
 | output-watermarking | threshold-sweep | pass | |
 | precision-and-recall | threshold-sweep | pass | |
+| refusal | threshold-sweep | pass | rewritten (#567): everything right of the cut is refused, and raising the threshold makes both refusal counts fall together, caught 150 to 3 and false alarms 823 to 1 across the slider (threshold.ts:125-126). |
+| selective-prediction | threshold-sweep | pass | rewritten (#567): the axis is now how unsure the model is, so the mistakes are the right-hand hump and everything right of the cut goes to a person; dragging the cut right lowers false alarms (838 to 2) and mistakes caught (150 to 8), and no cut on the slider brings false alarms plus misses below 113. |
 | semantic-cache | threshold-sweep | pass | |
+| semi-supervised-learning | threshold-sweep | pass | rewritten (#567): the pseudo-labels kept are right of the cut, the side labelled `flagged` (ThresholdSweep.tsx:106-110); raising the threshold drops wrong ones kept from 484 to 1 as the usable pool falls from 498 to 6. |
 | silent-failure | threshold-sweep | pass | |
 | verifier-model | threshold-sweep | pass | Borderline: most of what is accepted is wrong at the left, as claimed (precision 5%), but also at the right, because in axis units `separation` moves only the correct-answer hump (threshold.ts:107-110), so false alarms stay at 194 and precision never passes 20%. |
 

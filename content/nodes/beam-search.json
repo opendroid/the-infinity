@@ -28,7 +28,7 @@
         "step": 1
       }
     ],
-    "caption": "Cumulative scores of the surviving candidates against the ones pruned beside them. Drag the beam width to watch the search keep more of the field alive."
+    "caption": "Candidates, best first, by how much search each gets. Drag the beam width up to watch the right group even out as the search stops backing one leader."
   },
   "edges": {
     "requires": [
