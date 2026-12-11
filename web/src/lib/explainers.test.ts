@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   markRefusals,
   readExplainers,
@@ -723,5 +723,70 @@ describe('the command line, against a host refusing every request (#577)', () =>
       expect(r.stderr.match(/✗ https:\/\/d2l\.ai\//g)).toHaveLength(45);
       expect(r.stderr).not.toContain('refused');
     });
+  });
+});
+
+/**
+ * #594. d2l.ai reorganised the book: 19 of its 46 pages now carry a different
+ * title, covering 59 explainer entries (#592's laptop check). GitHub's runners
+ * cannot see it — d2l.ai answers them 403 (#577) — so this pins the retitle
+ * against what the pages said on 7 Dec instead.
+ *
+ * The fixture is #592's table, copied verbatim, section number and all: the
+ * stored title deliberately drops both the number and the site suffix, and
+ * `verifyRead`'s substring match is what lets the two meet.
+ */
+describe('the d2l.ai explainers match the reorganised book (#594)', () => {
+  const D2L_TITLES: Record<string, string> = {
+    'chapter_optimization/optimization-intro.html': '9.1  Landscapes and Gradient Descent',
+    'chapter_computational-performance/hybridize.html': '13.3  Computation Graphs and Compilation',
+    'chapter_multilayer-perceptrons/backprop.html': '4.3  Backpropagation',
+    'chapter_convolutional-modern/batch-norm.html': '7.3  Normalization Layers',
+    'chapter_optimization/minibatch-sgd.html': '9.2  Stochastic and Minibatch Gradient Descent',
+    'chapter_recurrent-modern/beam-search.html': '8.6  Decoding and Generation',
+    'chapter_attention-mechanisms-and-transformers/transformer.html': '11.1  The Transformer Block',
+    'chapter_recurrent-modern/machine-translation-and-dataset.html': '12.2  Sequence-to-Sequence Learning',
+    'chapter_recurrent-modern/encoder-decoder.html': '12.2  Sequence-to-Sequence Learning',
+    'chapter_optimization/lr-scheduler.html': '9.7  Schedules',
+    'chapter_reinforcement-learning/mdp.html': '14.1  Markov Decision Processes',
+    'chapter_attention-mechanisms-and-transformers/multihead-attention.html': '10.3  Self-Attention and Multiple Heads',
+    'chapter_attention-mechanisms-and-transformers/vision-transformer.html': '11.5  Vision Transformer (ViT)',
+    'chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html': '10.4  Positional Information',
+    'chapter_reinforcement-learning/qlearning.html': '14.3  Temporal-Difference Learning',
+    'chapter_convolutional-modern/resnet.html': '7.4  Residual Networks',
+    'chapter_recurrent-modern/seq2seq.html': '12.2  Sequence-to-Sequence Learning',
+    'chapter_optimization/sgd.html': '9.2  Stochastic and Minibatch Gradient Descent',
+    'chapter_recurrent-neural-networks/text-sequence.html': '8.2  From Text to Tokens',
+  };
+  const page = (url: string) => D2L_TITLES[url.replace('https://d2l.ai/', '')];
+
+  const checked: { node: string; url: string; scope: string; ok: boolean; error?: string }[] = [];
+
+  beforeAll(async () => {
+    const entries = (readExplainers() as Explainer[]).filter(
+      (e) => e.url.startsWith('https://d2l.ai/') && page(e.url) !== undefined,
+    );
+    for (const e of entries) {
+      const title = page(e.url) ?? '';
+      const r = await verifyRead(e, {
+        fetchImpl: async () => response(200, `<title>${title} – Dive into Deep Learning</title>`),
+        sleep: async () => {},
+      });
+      checked.push({ node: e.node, url: e.url, scope: e.scope, ok: r.ok, error: r.error });
+    }
+  });
+
+  it('passes every entry on the 19 retitled pages', () => {
+    const failing = checked.filter((c) => !c.ok).map((c) => `${c.node}: ${c.url} — ${c.error ?? ''}`);
+    expect(failing).toEqual([]);
+  });
+
+  it('verified exactly 59 entries: 37 domain, 22 concept', () => {
+    const ok = checked.filter((c) => c.ok);
+    expect({
+      total: ok.length,
+      domain: ok.filter((c) => c.scope === 'domain').length,
+      concept: ok.filter((c) => c.scope === 'concept').length,
+    }).toEqual({ total: 59, domain: 37, concept: 22 });
   });
 });

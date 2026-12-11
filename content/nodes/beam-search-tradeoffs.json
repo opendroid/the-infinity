@@ -62,7 +62,7 @@
     {
       "kind": "read",
       "scope": "concept",
-      "title": "Beam Search",
+      "title": "Decoding and Generation",
       "author": "Zhang, Lipton, Li & Smola",
       "url": "https://d2l.ai/chapter_recurrent-modern/beam-search.html"
     }

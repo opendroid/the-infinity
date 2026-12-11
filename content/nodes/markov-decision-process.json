@@ -46,7 +46,7 @@
     {
       "kind": "read",
       "scope": "concept",
-      "title": "Markov Decision Process (MDP)",
+      "title": "Markov Decision Processes",
       "author": "Zhang, Lipton, Li & Smola",
       "url": "https://d2l.ai/chapter_reinforcement-learning/mdp.html"
     },

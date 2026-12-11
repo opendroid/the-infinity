@@ -55,7 +55,7 @@
     {
       "kind": "read",
       "scope": "concept",
-      "title": "Multi-Head Attention",
+      "title": "Self-Attention and Multiple Heads",
       "author": "Zhang, Lipton, Li & Smola",
       "url": "https://d2l.ai/chapter_attention-mechanisms-and-transformers/multihead-attention.html"
     },

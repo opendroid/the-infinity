@@ -39,7 +39,7 @@
     {
       "kind": "read",
       "scope": "domain",
-      "title": "Optimization and Deep Learning",
+      "title": "Landscapes and Gradient Descent",
       "author": "Zhang, Lipton, Li & Smola",
       "url": "https://d2l.ai/chapter_optimization/optimization-intro.html"
     },

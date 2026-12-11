@@ -58,7 +58,7 @@
     {
       "kind": "read",
       "scope": "domain",
-      "title": "Compilers and Interpreters",
+      "title": "Computation Graphs and Compilation",
       "author": "Zhang, Lipton, Li & Smola",
       "url": "https://d2l.ai/chapter_computational-performance/hybridize.html"
     }

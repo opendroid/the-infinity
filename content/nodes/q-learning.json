@@ -67,7 +67,7 @@
     {
       "kind": "read",
       "scope": "concept",
-      "title": "Q-Learning",
+      "title": "Temporal-Difference Learning",
       "author": "Zhang, Lipton, Li & Smola",
       "url": "https://d2l.ai/chapter_reinforcement-learning/qlearning.html"
     },

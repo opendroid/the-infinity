@@ -70,7 +70,7 @@
     {
       "kind": "read",
       "scope": "concept",
-      "title": "Learning Rate Scheduling",
+      "title": "Schedules",
       "author": "Zhang, Lipton, Li & Smola",
       "url": "https://d2l.ai/chapter_optimization/lr-scheduler.html"
     },

@@ -50,7 +50,7 @@
     {
       "kind": "read",
       "scope": "concept",
-      "title": "Self-Attention and Positional Encoding",
+      "title": "Positional Information",
       "author": "Zhang, Lipton, Li & Smola",
       "url": "https://d2l.ai/chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding.html"
     },

@@ -50,7 +50,7 @@
     {
       "kind": "read",
       "scope": "concept",
-      "title": "Forward Propagation, Backward Propagation, and Computational Graphs",
+      "title": "Backpropagation",
       "author": "Zhang, Lipton, Li & Smola",
       "url": "https://d2l.ai/chapter_multilayer-perceptrons/backprop.html"
     },

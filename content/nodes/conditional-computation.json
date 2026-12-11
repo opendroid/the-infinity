@@ -53,7 +53,7 @@
     {
       "kind": "read",
       "scope": "domain",
-      "title": "The Transformer Architecture",
+      "title": "The Transformer Block",
       "author": "Zhang, Lipton, Li & Smola",
       "url": "https://d2l.ai/chapter_attention-mechanisms-and-transformers/transformer.html"
     },
