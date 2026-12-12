@@ -28,7 +28,7 @@
         "step": 4
       }
     ],
-    "caption": "Uses extracted from each loaded value against the load itself, in accesses. Drag the tile size up to watch memory traffic amortise — until the tile stops fitting, which is a cliff rather than a slope."
+    "caption": "Uses extracted from each loaded value, against a fixed six for scale, in accesses. Drag the reuse up — a bigger tile buys it — to watch memory traffic amortise."
   },
   "edges": {
     "requires": [

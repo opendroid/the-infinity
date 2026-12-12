@@ -28,7 +28,7 @@
         "step": 1
       }
     ],
-    "caption": "Impurity a tree has removed against what is left at its leaves, in equal units. Drag the depth to watch the training set become pure — and the tree become memorisation."
+    "caption": "Impurity a tree has removed, against seven left at its leaves. Drag the depth up to watch removal take three quarters of the bar — and the tree become memorisation."
   },
   "edges": {
     "requires": [],

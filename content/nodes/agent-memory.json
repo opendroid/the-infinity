@@ -28,7 +28,7 @@
         "step": 500
       }
     ],
-    "caption": "Context held by past steps against the room left for the current one, in tokens. Drag the history to watch the working space disappear."
+    "caption": "Context held by past steps against 2,000 tokens for the current one. Drag the history up to watch that share fall to a sliver."
   },
   "edges": {
     "requires": [

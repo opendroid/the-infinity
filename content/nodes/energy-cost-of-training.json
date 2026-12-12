@@ -28,7 +28,7 @@
         "step": 20
       }
     ],
-    "caption": "Energy a run spends on cooling, distribution and stalled accelerators, against the energy that became useful compute, in equal units. Drag the inefficiency up to watch overhead take the bill — which is why utilisation is an energy figure and not only a throughput one."
+    "caption": "Energy a run spends on cooling, distribution and stalled accelerators, against the energy that became useful compute, in equal units. Drag the inefficiency up to watch overhead take most of the bill — why utilisation is an energy figure, not only a throughput one."
   },
   "edges": {
     "requires": [

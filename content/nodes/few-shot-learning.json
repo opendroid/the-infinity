@@ -28,7 +28,7 @@
         "step": 4
       }
     ],
-    "caption": "Examples available per new class against the single query being classified, in examples. Drag the support up to watch the estimate steady — the first few buy nearly all of it, since centroid variance falls as one over k."
+    "caption": "Support examples per new class, against four queries to classify, in examples. Drag the support up to watch the estimate steady — the first few buy nearly all of it, since centroid variance falls as one over k."
   },
   "edges": {
     "requires": [

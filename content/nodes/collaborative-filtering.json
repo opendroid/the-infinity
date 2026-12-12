@@ -28,7 +28,7 @@
         "step": 8
       }
     ],
-    "caption": "Interactions actually observed against the pairs never seen, in equal units. Drag the density up to watch the matrix fill — a real one sits at the far left, under one percent observed."
+    "caption": "Observed interactions against 48 pairs never seen. Drag the density up to watch the observed share pass four fifths — a real matrix sits at the far left, under one percent observed."
   },
   "edges": {
     "requires": [],

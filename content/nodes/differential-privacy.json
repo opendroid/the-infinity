@@ -28,7 +28,7 @@
         "step": 4
       }
     ],
-    "caption": "Privacy budget already spent by queries answered against the budget still held back, in equal units. Drag the spending up to watch the guarantee run down — it composes across every query, and nothing refills it."
+    "caption": "Privacy loss spent by queries answered, against a fixed six for scale, in equal units. Drag the spending up to watch it take most of the bar — loss composes across every query, and nothing refills the budget."
   },
   "edges": {
     "requires": [],

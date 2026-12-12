@@ -28,7 +28,7 @@
         "step": 2
       }
     ],
-    "caption": "The KL term against the reconstruction term in the ELBO, both in nats. Drag the KL weight to watch the latent pulled toward the prior at the reconstruction's expense."
+    "caption": "The KL term against the reconstruction term in the ELBO, in nats. Drag the KL up to watch the latent carry more information; a higher KL weight pulls it back left."
   },
   "edges": {
     "requires": [

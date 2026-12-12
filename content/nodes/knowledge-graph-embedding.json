@@ -28,7 +28,7 @@
         "step": 4
       }
     ],
-    "caption": "Relational patterns a scoring function cannot represent, against the ones it can, in patterns. Drag the inexpressible count up to watch the model's reach shrink — this is a property of the algebra, so training data does not move it."
+    "caption": "Relational patterns a scoring function cannot represent, against the ones it can, in patterns. Drag the inexpressible count up to watch the model's reach fall to a sliver — a property of the algebra, which more data does not move."
   },
   "edges": {
     "requires": [

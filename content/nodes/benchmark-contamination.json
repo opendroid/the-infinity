@@ -28,7 +28,7 @@
         "step": 5
       }
     ],
-    "caption": "Share of a benchmark score attributable to memorised items against genuine ability. Drag the contamination rate to watch a weak model close the gap."
+    "caption": "Score from memorised items against ninety from genuine ability, in equal units. Drag the contamination up to watch memorisation take over a third."
   },
   "edges": {
     "requires": [

@@ -28,7 +28,7 @@
         "step": 1
       }
     ],
-    "caption": "Share of memory the activations take against everything else held during a step. Drag the micro-batch count to watch peak memory fall while the step takes longer."
+    "caption": "Passes per optimiser step, against four for scale. Drag the micro-batch count up to watch them take most of the bar: a slower step, each pass holding less."
   },
   "edges": {
     "requires": [

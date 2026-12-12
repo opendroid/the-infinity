@@ -28,7 +28,7 @@
         "step": 1
       }
     ],
-    "caption": "Pixels in every level above the finest, against the finest level alone, in equal units. Drag the levels up and watch the bar stop: each level has a quarter of the one below, so the stack above sums to a third of the base — a quarter of the pyramid's total cost."
+    "caption": "Pixels in every level above the finest, against the finest level alone, in equal units. Drag the coarse pixels to the slider's end, a third of the base, and the bar reads a quarter: each level has a quarter of the one below, so that is where the stack stops."
   },
   "edges": {
     "requires": [

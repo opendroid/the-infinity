@@ -283,3 +283,30 @@ describe('docs/audits/figure-captions.md itself (#596)', () => {
     expect(left).toEqual([]);
   });
 });
+
+describe('docs/audits/figure-captions.md, the budget-split half (#597)', () => {
+  const AUDIT = fileURLToPath(new URL('../../../docs/audits/figure-captions.md', import.meta.url));
+  const markdown = readFileSync(AUDIT, 'utf8');
+  const mine = auditRows(markdown).rows.filter((r) => r.template === 'budget-split');
+  const section = markdown.slice(markdown.indexOf('## Verdicts — `budget-split`'));
+  const summary = /^\*\*(\d+) nodes: (\d+) pass, (\d+) flag\.\*\*/m.exec(section);
+
+  it('states counts in its summary that match its rows', () => {
+    // The budget-split half states its counts once, in bold, rather than in a
+    // heading per template, so the #596 heading check above never reads it.
+    expect(summary).not.toBeNull();
+    const [, nodes, pass, flag] = summary!.map(Number);
+    expect({ nodes, pass, flag }).toEqual({
+      nodes: mine.length,
+      pass: mine.filter((r) => r.verdict === 'pass').length,
+      flag: mine.filter((r) => r.verdict === 'flag').length,
+    });
+  });
+
+  it('leaves no flag under budget-split, whose confirmed captions #597 rewrote', () => {
+    // Every flag here was confirmed on #567, so one still standing is a caption
+    // the issue said to fix and did not.
+    const left = mine.filter((r) => r.verdict === 'flag').map((r) => `${r.id} (line ${r.line})`);
+    expect(left).toEqual([]);
+  });
+});

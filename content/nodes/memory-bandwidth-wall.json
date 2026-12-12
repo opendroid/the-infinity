@@ -28,7 +28,7 @@
         "step": 10
       }
     ],
-    "caption": "Kernels whose speed is set by memory bandwidth, against those still limited by arithmetic, in kernels. Drag the hardware generation forward to watch memory-bound take the workload — nothing in the code changed; the machine's demanded operations-per-byte rose underneath it."
+    "caption": "Kernels whose speed is set by memory bandwidth, against those still limited by arithmetic, in kernels. Drag the hardware generation forward to watch memory-bound take most of the workload — nothing in the code changed; the machine's operations-per-byte rose under it."
   },
   "edges": {
     "requires": [

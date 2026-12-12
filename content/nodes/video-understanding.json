@@ -28,7 +28,7 @@
         "step": 10
       }
     ],
-    "caption": "Compute in the high-frame-rate pathway that carries motion, against the high-channel pathway that carries appearance, in equal units. Drag the temporal sampling up to watch motion take the budget — cheap only while its channel count falls to pay for it."
+    "caption": "Compute in the high-frame-rate pathway that carries motion, against the high-channel pathway that carries appearance, in equal units. Drag the temporal sampling up to watch motion take most of the budget — cheap only while its channel count falls."
   },
   "edges": {
     "requires": [

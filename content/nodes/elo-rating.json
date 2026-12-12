@@ -28,7 +28,7 @@
         "step": 20
       }
     ],
-    "caption": "Votes behind a rating, against the uncertainty they have not yet removed. Drag the vote count up to watch the unresolved share shrink beside it — it shrinks with the square root, so an early rating is noisy in a way the ordering never shows."
+    "caption": "Votes behind a rating, against the uncertainty they have not yet removed. Drag the vote count up to watch the unresolved share shrink beside it, fastest over the first votes — an early rating is noisy in a way the ordering never shows."
   },
   "edges": {
     "requires": [

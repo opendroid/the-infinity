@@ -28,7 +28,7 @@
         "step": 10
       }
     ],
-    "caption": "Predictive power reaching the decision through features correlated with a protected attribute, against power from features that are not. Drag the proxy's correlation up to watch the channel take the model — none of which requires the attribute itself to be in the feature set."
+    "caption": "Predictive power reaching the decision through features correlated with a protected attribute, against power from features that are not. Drag the proxy's correlation up to watch the channel carry most of the model — none of it needs the attribute itself in the feature set."
   },
   "edges": {
     "requires": [

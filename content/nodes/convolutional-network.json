@@ -28,7 +28,7 @@
         "step": 8
       }
     ],
-    "caption": "Parameters a dense layer needs as the image grows, against the fixed parameter count of a convolution over the same image, in thousands. Drag the resolution up to watch the dense layer swamp it — the convolution's bar never moves, which is the entire argument."
+    "caption": "Parameters a dense layer needs as the image grows, against the fixed count of a convolution over the same image, in thousands. Drag the resolution up to watch the dense layer swamp it — the convolution's count never moves, which is the entire argument."
   },
   "edges": {
     "requires": [

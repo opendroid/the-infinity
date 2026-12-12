@@ -28,7 +28,7 @@
         "step": 10
       }
     ],
-    "caption": "Feedback signals a step-labelled trajectory carries, against the single bit an outcome-only reward gives it, in signals. Drag the reasoning length up to watch process supervision's advantage grow — outcome feedback stays at one bit however long the chain gets."
+    "caption": "Step labels a process reward gives, against twenty outcome bits from twenty chains, in signals. Drag the step labels up to watch process supervision's advantage grow — outcome feedback stays at one bit per chain however long it gets."
   },
   "edges": {
     "requires": [

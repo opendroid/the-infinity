@@ -28,7 +28,7 @@
         "step": 12
       }
     ],
-    "caption": "Nodes a representation can reach after this many rounds against the graph still out of earshot, in nodes. Drag the reach up to watch the receptive field swallow the graph — and note it is rounds, not kernel size, that decides."
+    "caption": "Nodes a representation can reach after this many rounds against a fixed 36 still out of earshot, in nodes. Drag the reach up to watch the receptive field outgrow them — and note it is rounds, not kernel size, that decides."
   },
   "edges": {
     "requires": [

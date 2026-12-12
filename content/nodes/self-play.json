@@ -28,7 +28,7 @@
         "step": 20
       }
     ],
-    "caption": "Past versions kept in the opponent pool, against the current best alone, in versions. Drag the pool up to watch the training distribution broaden — a pool of one invites cycling, where each policy beats the last and nothing gets better."
+    "caption": "Past versions kept in the opponent pool, against a fixed twenty for scale. Drag the pool up to watch the training distribution broaden — a pool of one invites cycling, where each policy beats the last and nothing gets better."
   },
   "edges": {
     "requires": [

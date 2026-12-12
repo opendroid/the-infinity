@@ -28,7 +28,7 @@
         "step": 4
       }
     ],
-    "caption": "Negatives sampled per positive against the single positive they are ranked against, in items. Drag the negatives up to watch the comparison get harder — and note the catalogue is larger than any number on this bar."
+    "caption": "Negatives sampled, against eight positives they are ranked against, in items. Drag the negatives up to watch the comparison get harder — and note the catalogue is larger than any number on this bar."
   },
   "edges": {
     "requires": [

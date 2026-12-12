@@ -28,7 +28,7 @@
         "step": 8
       }
     ],
-    "caption": "Work done offline on item embeddings against work left for request time, in equal units. Drag the precomputation up to watch the request-time cost vanish — this shape is why the two towers may not talk to each other."
+    "caption": "Work done offline on item embeddings against work left for request time, in equal units. Drag the precomputation up to watch request-time work fall to a sliver — why the two towers may not talk to each other."
   },
   "edges": {
     "requires": [

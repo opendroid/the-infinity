@@ -28,7 +28,7 @@
         "step": 4
       }
     ],
-    "caption": "Examples summed into one released gradient against the single example an attacker wants back, in examples. Drag the batch up to watch the reconstruction lose its target in the sum."
+    "caption": "Examples summed into one released gradient, against a fixed four for scale. Drag the batch up to watch the reconstruction lose its target in the sum."
   },
   "edges": {
     "requires": [

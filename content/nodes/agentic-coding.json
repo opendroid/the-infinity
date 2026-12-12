@@ -28,7 +28,7 @@
         "step": 10
       }
     ],
-    "caption": "Trajectories that fail at some step, against the ones that complete, in trajectories. Drag the task length up to watch failure take almost all of them — at 95% per action, fifty actions complete under a tenth of the time, which is why per-step reliability beats capability."
+    "caption": "Trajectories that fail at some step, against forty that complete, in trajectories. Drag the failures up, as a longer task would, to watch them take most of the bar — each action is another chance to fail, which is why per-step reliability beats capability."
   },
   "edges": {
     "requires": [

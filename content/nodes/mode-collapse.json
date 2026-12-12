@@ -28,7 +28,7 @@
         "step": 6
       }
     ],
-    "caption": "Modes of the data the generator has stopped producing against modes it still covers, in modes. Drag the collapse up to watch coverage disappear — every sample that remains still passes the discriminator, which is why quality metrics do not notice."
+    "caption": "Modes of the data the generator has stopped producing against modes it still covers, in modes. Drag the collapse up to watch coverage fall under a tenth — every sample left still passes the discriminator, so quality metrics do not notice."
   },
   "edges": {
     "requires": [

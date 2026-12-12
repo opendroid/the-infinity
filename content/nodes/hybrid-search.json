@@ -28,7 +28,7 @@
         "step": 5
       }
     ],
-    "caption": "Weight given to the dense score against the lexical one in a fused ranking, on one scale. Drag the dense weight to slide the ranking between the two."
+    "caption": "Dense weight against a fixed lexical 50 in a fused ranking. Drag it from 0 to 100 to move the ranking from all lexical to two thirds dense."
   },
   "edges": {
     "requires": [

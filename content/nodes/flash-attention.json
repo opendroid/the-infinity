@@ -28,7 +28,7 @@
         "step": 16
       }
     ],
-    "caption": "Memory traffic saved by tiling against what a materialised score matrix would move. Drag the tile size to trade on-chip residency against the number of passes."
+    "caption": "Memory traffic tiling saves, against what still moves, in equal units. Drag the tile size up to watch the saving grow from a ninth of the bar to four fifths."
   },
   "edges": {
     "requires": [

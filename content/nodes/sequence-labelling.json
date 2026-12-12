@@ -28,7 +28,7 @@
         "step": 10
       }
     ],
-    "caption": "Entities broken by at least one wrong token, against the ones that came out intact, in entities. Drag the token error rate up to watch whole entities fail far faster than tokens do — there is no partial credit, so length multiplies the damage."
+    "caption": "Entities broken by at least one wrong token, against forty intact, in entities. Drag the broken count up, as token errors would, to watch them take most of the bar — there is no partial credit, so length multiplies the damage."
   },
   "edges": {
     "requires": [

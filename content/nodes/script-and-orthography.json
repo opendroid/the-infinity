@@ -28,7 +28,7 @@
         "step": 6
       }
     ],
-    "caption": "Byte representations of the same visible text against the one a normaliser would keep, in variants. Drag the variants up to watch statistics that belong together split apart — nothing fails, everything gets slightly worse."
+    "caption": "Byte variants a normaliser would fold together, against twelve canonical strings. Drag the variants up to watch statistics that belong together split apart — nothing fails, everything gets slightly worse."
   },
   "edges": {
     "requires": [

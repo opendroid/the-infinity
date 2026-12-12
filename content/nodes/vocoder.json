@@ -28,7 +28,7 @@
         "step": 4
       }
     ],
-    "caption": "Samples generated in parallel against samples that must wait for the one before, in samples. Drag the parallelism up to watch the sequential remainder vanish — at the far left this is one sample at a time, at 24 kHz."
+    "caption": "Samples generated in parallel against samples that must wait for the one before, in samples. Drag the parallelism up to watch the sequential share fall to a sliver — at the far left, one sample at a time, at 24 kHz."
   },
   "edges": {
     "requires": [

@@ -28,7 +28,7 @@
         "step": 25
       }
     ],
-    "caption": "Model calls spent expanding a reasoning tree, against the calls a single chain would have used, in calls. Drag the branching up to watch the cost explode — it is the branching factor to the depth, and the honest comparison is against flat sampling at the same price."
+    "caption": "Model calls spent expanding a reasoning tree, against the forty a single chain would use, in calls. Drag the calls up, as more branching would, to watch the tree take nearly all the bar — the honest comparison is flat sampling at the same price."
   },
   "edges": {
     "requires": [

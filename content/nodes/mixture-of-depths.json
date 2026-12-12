@@ -28,7 +28,7 @@
         "step": 20
       }
     ],
-    "caption": "Tokens a block skips, against the ones it processes, in tokens. Drag the skipped share up to watch the block's cost fall in proportion — the capacity is fixed in advance, so this saving is exact rather than predicted."
+    "caption": "Tokens a block skips, against the ones it processes, in tokens. Drag the skips up to watch the processed share, the block's cost, fall — capacity is fixed in advance, so this saving is exact rather than predicted."
   },
   "edges": {
     "requires": [

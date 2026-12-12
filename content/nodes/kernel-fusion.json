@@ -28,7 +28,7 @@
         "step": 1
       }
     ],
-    "caption": "Operations a single kernel keeps on chip against those that still round-trip through main memory. Drag the fusion width to watch the traffic collapse into one pass."
+    "caption": "Operations one kernel keeps on chip against five still round-tripping through main memory. Drag the fusion width up to watch on-chip work reach three quarters."
   },
   "edges": {
     "requires": [

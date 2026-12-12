@@ -28,7 +28,7 @@
         "step": 4
       }
     ],
-    "caption": "Latent frames hidden from the model against frames left visible, in frames. Drag the masked frames up to watch the pretext task get harder — too few and the neighbouring audio gives the answer away, and past about half there is little context left to answer from."
+    "caption": "Latent frames hidden from the model against frames left visible, in frames. Drag the masked frames up to watch the pretext task get harder — too few and the neighbouring audio gives the answer away, and at two thirds masked there is far less to answer from."
   },
   "edges": {
     "requires": [

@@ -28,7 +28,7 @@
         "step": 4
       }
     ],
-    "caption": "The latent grid a denoising step works on, against the pixel grid compression removed — both as cells along a side. Drag the latent size to watch the saving shrink."
+    "caption": "The latent grid a denoising step works on, against the pixel grid compression removed, as cells per side. Drag the latent size to watch the saving's share shrink."
   },
   "edges": {
     "requires": [

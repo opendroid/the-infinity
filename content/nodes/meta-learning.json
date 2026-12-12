@@ -28,7 +28,7 @@
         "step": 4
       }
     ],
-    "caption": "Gradient steps taken at adaptation time against the single step the meta-objective is trained through, in steps. Drag the inner loop up to watch adaptation dominate — and the cost of differentiating through it dominate with it."
+    "caption": "Gradient steps taken at adaptation time, against a fixed six for scale, in steps. Drag the inner loop up to watch adaptation dominate — and the cost of differentiating through it dominate with it."
   },
   "edges": {
     "requires": [
