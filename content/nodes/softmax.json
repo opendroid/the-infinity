@@ -28,7 +28,7 @@
         "step": 0.1
       }
     ],
-    "caption": "The same scores as a distribution, before and after temperature is applied. Drag temperature up to watch a confident distribution flatten toward uniform, and down to watch it collapse onto its argmax."
+    "caption": "The same scores as a distribution, before and after temperature is applied. Drag temperature up to watch a confident distribution flatten toward uniform, its order never changing."
   },
   "edges": {
     "requires": [],

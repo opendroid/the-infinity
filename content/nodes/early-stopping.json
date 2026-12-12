@@ -31,7 +31,7 @@
         "step": 0.05
       }
     ],
-    "caption": "A run scored on its training data and on data held back from it. Drag the holdout up to watch the second curve turn upward while the first keeps falling — the crossing is where stopping pays, and the number you read there is not an unbiased estimate of anything."
+    "caption": "A run scored on its training data and on data held back from it. Drag the holdout up to watch the second curve turn upward while the first keeps falling — its minimum is where stopping pays, and the number you read there is not an unbiased estimate of anything."
   },
   "edges": {
     "requires": [

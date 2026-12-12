@@ -28,7 +28,7 @@
         "step": 1
       }
     ],
-    "caption": "Each row a pixel in the first frame, each column a candidate position in the second; the bright cell is where it matched. Drag the search range up to watch the volume grow — the cost is quadratic in the radius, which is why every method searches coarse-to-fine instead of wide."
+    "caption": "Each row a pixel in the first frame, each column a candidate position in the second, shaded by match. Drag the search range up to add candidates — each is a comparison paid for, which is why many methods search coarse-to-fine instead of wide."
   },
   "edges": {
     "requires": [

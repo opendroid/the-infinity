@@ -28,7 +28,7 @@
         "step": 0.05
       }
     ],
-    "caption": "The distribution with the nucleus highlighted against the tail it excludes. Drag p down to watch the tail get cut away and the kept set close to the few tokens the model is confident about."
+    "caption": "Tokens, likeliest first, by how often sampling picks each. Drag p down to watch the right group steepen back to the left's shape as the picks close on the likeliest few."
   },
   "edges": {
     "requires": [

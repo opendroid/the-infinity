@@ -28,7 +28,7 @@
         "step": 1
       }
     ],
-    "caption": "Rotation rates across dimension pairs, fastest first. Drag the count to see the spread of scales a position is encoded across."
+    "caption": "Rotation rates by dimension pair, fastest first. Drag up to watch the right group converge: fewer scales to tell positions by."
   },
   "edges": {
     "requires": [

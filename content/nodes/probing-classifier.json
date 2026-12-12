@@ -31,7 +31,7 @@
         "step": 0.05
       }
     ],
-    "caption": "A probe's loss against the same probe measured on data it did not fit. Drag the probe capacity up to watch it drive the fitted curve down while the held-out line trails it — that gap is what separates a probe that read the representation from one that learned the task."
+    "caption": "A probe's loss on the data it fitted and on data it did not. Drag the probe capacity up to watch both lines fall together while the gap between them holds — that gap is what separates a probe that read the representation from one that learned the task."
   },
   "edges": {
     "requires": [

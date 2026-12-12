@@ -27,7 +27,7 @@
         "step": 0.05
       }
     ],
-    "caption": "Per-token update magnitudes before clipping and after. Drag the clipping up to watch the largest moves pulled back to the band while the rest pass through."
+    "caption": "Each token's share of the policy update, before clipping and after. Drag the clipping up to watch the right group even out as the largest moves lose share."
   },
   "edges": {
     "requires": [

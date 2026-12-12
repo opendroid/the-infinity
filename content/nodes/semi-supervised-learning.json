@@ -29,7 +29,7 @@
         "step": 0.25
       }
     ],
-    "caption": "Pseudo-labels that are right against ones that are wrong, by the model's confidence. Drag the threshold up to watch the wrong ones fall away and the usable pool shrink with them — every one kept below it is trained on as though it were real."
+    "caption": "Pseudo-labels that are right against ones that are wrong, by the model's confidence. Drag the threshold up to watch the wrong ones fall away and the usable pool shrink with them — every one kept, right of the cut, is trained on as if real."
   },
   "edges": {
     "requires": [

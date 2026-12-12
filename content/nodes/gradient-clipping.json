@@ -27,7 +27,7 @@
         "step": 0.05
       }
     ],
-    "caption": "Per-batch gradient norms before clipping and after. Drag the clipping up to watch the outliers pulled in while the rest pass through untouched."
+    "caption": "Each batch's share of the update, before clipping and after. Drag the clipping up to watch the right group even out as outliers' share falls."
   },
   "edges": {
     "requires": [

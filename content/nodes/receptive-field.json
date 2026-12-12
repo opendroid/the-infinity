@@ -29,7 +29,7 @@
         "step": 0.25
       }
     ],
-    "caption": "One unit's view over its input, weighted by how many paths reach each position. Drag the decay up to watch influence concentrate at the centre — the effective field is smaller than the nominal one, and grows with the square root of depth rather than with depth."
+    "caption": "Output units down, input positions across, shaded by influence. Drag the decay up to watch each row's weight drain out of the positions to its left — the effective field is smaller than the nominal one the grid spans."
   },
   "edges": {
     "requires": [

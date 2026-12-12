@@ -28,7 +28,7 @@
         "step": 1
       }
     ],
-    "caption": "The frequency bands making up a position's signal, from fastest to slowest. Drag the band count to see how finely position can be distinguished."
+    "caption": "Eight bands of a position's signal by amplitude. Drag the frequencies up to watch the right group level out; at the top every band is equal."
   },
   "edges": {
     "requires": [

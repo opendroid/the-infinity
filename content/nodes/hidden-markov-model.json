@@ -29,7 +29,7 @@
         "step": 1
       }
     ],
-    "caption": "States against the states they may follow from, under the Markov assumption. Drag the lookahead up to watch the model see further back — at one, the whole of history is the current state, which is the assumption that makes the recursions exact and the model limited."
+    "caption": "Time steps against the observations each may draw on; everything behind a step is always visible. Drag the lookahead up to unmask observations ahead — zero is filtering, and each step more is fixed-lag smoothing, a state revised by evidence from after it."
   },
   "edges": {
     "requires": [

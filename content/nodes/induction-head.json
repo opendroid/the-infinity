@@ -30,7 +30,7 @@
         "step": 0.2
       }
     ],
-    "caption": "One head's attention over a causal window, under a penalty on distance. Drag the penalty up to watch the head collapse onto the token it just passed — an induction head is the opposite of this, ignoring distance to land on a match far behind it."
+    "caption": "One head's attention over a causal window, under a penalty on distance. Drag the penalty up to watch each row collapse onto its own diagonal cell — an induction head is the opposite of this, ignoring distance to land on a match far behind it."
   },
   "edges": {
     "requires": [

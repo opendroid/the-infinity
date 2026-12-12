@@ -30,7 +30,7 @@
         "step": 0.05
       }
     ],
-    "caption": "Sample error as the model gets larger at a fixed step count. Drag the model size up to watch the floor drop — and note it is a floor: past it, more capacity buys nothing that more sampling steps would."
+    "caption": "Loss through training for a growing model. Drag the model size up to watch the floor drop, a little less with each doubling — the axis is training steps, not sampling steps."
   },
   "edges": {
     "requires": [

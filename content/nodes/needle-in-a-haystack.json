@@ -29,7 +29,7 @@
         "step": 0.25
       }
     ],
-    "caption": "Contexts where the model finds what it was asked for, against ones where it does not, by how distinctive the target is. Drag the distinctiveness up to a single odd sentence and watch the task become trivial — which is where this benchmark sits, and why saturating it proves little."
+    "caption": "Contexts where the model finds what it was asked for, against ones where it does not, by its score for the target. Drag the distinctiveness up to watch the humps pull apart — a single odd sentence is the far end, where this benchmark sits, and why saturating it proves little."
   },
   "edges": {
     "requires": [
