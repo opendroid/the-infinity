@@ -7,7 +7,7 @@
   ],
   "bodies": {
     "intuition": "Two networks trained from different random seeds end up in what look like separate valleys — but you can often find a curved path between them along which the loss never rises. The valleys are connected. What looked like isolated solutions is one region with a complicated shape.",
-    "engineer": "The practical uses are direct: averaging weights along such a path gives an ensemble at the cost of one model, and the same fact explains why weight averaging works at all rather than producing nonsense. The connecting path is curved — the straight line between two solutions does have a barrier — which is why simple interpolation between checkpoints fails while a fitted path does not.",
+    "engineer": "The practical uses are direct, and they are two different things. Fast Geometric Ensembling collects checkpoints along a low-loss path and averages their predictions — an ensemble for the training time of one model, though every member still runs at inference. Stochastic Weight Averaging averages the weights themselves into a single model, and connectivity is why that works at all rather than producing nonsense: the checkpoints it averages sit in one connected low-loss region. The connecting path is curved — the straight line between two solutions does have a barrier — which is why simple interpolation between checkpoints fails while a fitted path does not.",
     "math": "Fit a curve φ(t) from θ_1 to θ_2 minimising the expected loss along it; the finding is that low-loss curves exist between independently trained solutions. Permutation symmetry explains much of it: two networks differing by a hidden-unit permutation are the same function, and accounting for that permutation removes most of the barrier on the straight path."
   },
   "emphasis": {
@@ -47,6 +47,16 @@
       "ref": "arXiv:1802.10026",
       "title": "Loss Surfaces, Mode Connectivity, and Fast Ensembling of DNNs",
       "url": "https://arxiv.org/abs/1802.10026"
+    },
+    {
+      "ref": "arXiv:1803.05407",
+      "title": "Averaging Weights Leads to Wider Optima and Better Generalization",
+      "url": "https://arxiv.org/abs/1803.05407"
+    },
+    {
+      "ref": "arXiv:2209.04836",
+      "title": "Git Re-Basin: Merging Models modulo Permutation Symmetries",
+      "url": "https://arxiv.org/abs/2209.04836"
     }
   ],
   "updated_at": "2026-08-18",

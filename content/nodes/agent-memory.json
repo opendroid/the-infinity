@@ -7,7 +7,7 @@
   ],
   "bodies": {
     "intuition": "The context window is an agent's entire working memory, and it is small and expensive. Anything that has to survive past it must be written somewhere else and fetched back — which turns memory into a retrieval problem: deciding what is worth keeping, and recognising later that it is relevant.",
-    "engineer": "Two tiers. What is in context is immediate and costs tokens on every single request; what is in a store is unlimited and costs a retrieval plus the risk of not being found. Summarising the trajectory compresses the first into fewer tokens and loses exactly the detail nobody knew would matter. There is no correct policy here, only a chosen one.",
+    "engineer": "Two tiers. What is in context is immediate and costs tokens on every single request; what is in a store is far larger than the context window and costs a retrieval plus the risk of not being found. Summarising the trajectory compresses the first into fewer tokens and loses exactly the detail nobody knew would matter. There is no correct policy here, only a chosen one.",
     "math": "A trajectory of n steps costs Θ(n) tokens and Θ(n²) attention if kept whole; summarising every k steps holds it at Θ(k) and pays one summarisation call per k steps. The trade is not memory against compute but recall against both, because a lossy summary cannot be un-summarised."
   },
   "emphasis": {
