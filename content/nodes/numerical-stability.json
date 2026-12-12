@@ -28,7 +28,7 @@
         "step": 8
       }
     ],
-    "caption": "Significant digits destroyed when nearly-equal values are subtracted, against the digits the format started with, in equal units. Drag the agreement between the operands up to watch the answer become mostly rounding error — the reason accumulators are kept wider than the multipliers feeding them."
+    "caption": "Digits destroyed when nearly-equal values are subtracted, against 24 that survive, in equal units. Drag the cancelled digits up to watch them take most of the bar — keeping 24 good digits needs a format that much wider, which is why accumulators are kept wider than the multipliers feeding them."
   },
   "edges": {
     "requires": [

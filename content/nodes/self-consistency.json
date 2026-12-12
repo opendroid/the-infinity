@@ -28,7 +28,7 @@
         "step": 10
       }
     ],
-    "caption": "Answers drawn beyond the first, against the single sample a greedy decode would have given, in samples. Drag the sample count up to watch voting take the budget — accuracy saturates at whatever the modal answer's accuracy is, which is not one."
+    "caption": "Answers drawn beyond the first, against a fixed twenty for scale, in samples. Drag the sample count up to watch voting take the budget — accuracy saturates at whatever the modal answer's accuracy is, which is not one."
   },
   "edges": {
     "requires": [

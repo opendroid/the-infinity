@@ -28,7 +28,7 @@
         "step": 400
       }
     ],
-    "caption": "Steps thrown away and run again after a spike, against the steps that stuck. Drag the replay up to watch it eat the run — the distance is set by the checkpoint interval and by how long the climb went unnoticed, and only the first of those is usually tuned."
+    "caption": "Steps thrown away and rerun after a spike, against the steps that stuck. Drag the replay up to watch it reach three quarters — the distance is set by the checkpoint interval and by how long the climb went unnoticed, and only the first is usually tuned."
   },
   "edges": {
     "requires": [

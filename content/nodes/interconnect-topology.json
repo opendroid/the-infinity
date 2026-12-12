@@ -28,7 +28,7 @@
         "step": 20
       }
     ],
-    "caption": "Traffic crossing the slow inter-node network, against traffic staying on the fast fabric inside a server, in equal units. Drag the spread of the chattiest parallelism up to watch the slow tier take the traffic — and with a synchronous collective, the slow tier sets the pace for everyone."
+    "caption": "Traffic crossing the slow inter-node network, against traffic staying on the fast fabric inside a server, in equal units. Drag the spread of the chattiest parallelism up to watch the slow tier carry most traffic — and with a synchronous collective, it sets the pace for everyone."
   },
   "edges": {
     "requires": [

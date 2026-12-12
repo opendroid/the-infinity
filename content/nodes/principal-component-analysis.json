@@ -28,7 +28,7 @@
         "step": 1
       }
     ],
-    "caption": "Variance captured by the components kept against the variance discarded, in equal units. Drag the component count to watch how few of them carry most of it."
+    "caption": "Variance the kept components capture against variance discarded, in equal units. Drag the component count up to watch the captured share reach two thirds."
   },
   "edges": {
     "requires": [

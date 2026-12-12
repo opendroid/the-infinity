@@ -28,7 +28,7 @@
         "step": 20
       }
     ],
-    "caption": "Generated images copied from training data, against genuinely novel ones, in images. Drag the memorisation up and watch a distribution metric stay perfectly happy — it asks whether the set matches, and a copy matches exactly."
+    "caption": "Generated images copied from training data, against forty novel ones, in images. Drag the memorisation up to watch copies take most of the bar — a distribution metric would not object, since a copy matches exactly."
   },
   "edges": {
     "requires": [

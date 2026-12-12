@@ -28,7 +28,7 @@
         "step": 6
       }
     ],
-    "caption": "Bits spent on the code against the bits of detail given up as distortion, in bits. Drag the rate up to watch the loss shrink — and note how the last bits buy far less than the first, which is the curve being convex."
+    "caption": "Bits spent on the code against the bits of detail given up as distortion, in bits. Drag the rate up to watch the loss's share shrink — the last bits buy far less than the first, which is the curve being convex."
   },
   "edges": {
     "requires": [

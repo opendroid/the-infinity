@@ -28,7 +28,7 @@
         "step": 6
       }
     ],
-    "caption": "Variance carried by trend and season together against the residual left for a model to explain, in equal units. Drag the structure up to watch the remainder shrink to the part that actually needs learning."
+    "caption": "Variance carried by trend and season together against the residual left for a model to explain, in equal units. Drag the structure up to watch the residual's share shrink to the part that needs learning."
   },
   "edges": {
     "requires": [

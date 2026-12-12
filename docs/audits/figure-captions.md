@@ -383,7 +383,7 @@ Within each template, flags come first and then passes, each in alphabetical ord
 
 ## Verdicts — `budget-split` (#560)
 
-**351 nodes: 303 pass, 48 flag.**
+**351 nodes: 351 pass, 0 flag.** The 48 flags were confirmed on #567, as were 3 passes a 10-pass spot check found to share their pattern (`fill-in-the-middle`, `message-passing`, `red-teaming`); #597 rewrote those 51 captions and 32 more that a sweep of every other row found making the same claim, a fixed rest said to shrink or close, or a part said to take the whole. Each such row now reads `rewritten (#567)`.
 
 Coverage for this half is checked the same way:
 
@@ -421,7 +421,7 @@ How the rules above were applied to this template, so the line can be checked:
   the bar draws, at the control's minimum, the node's value, its maximum, or a value the
   caption names, at slider positions the step can reach.
 
-Flags by kind:
+Flags by kind, as #560 raised them, all since rewritten:
 
 | kind | flags | nodes |
 |---|---|---|
@@ -434,61 +434,13 @@ Flags by kind:
 | A direction the template reverses | 3 | `certified-robustness`, `gradient-accumulation`, `variational-autoencoder` |
 | A control that is not there, acting on the fixed rest | 1 | `beam-search-tradeoffs` |
 
-77 of the passes carry a *Borderline* note. Flags come first and then passes, each in
-alphabetical order.
+66 of the passes carry a *Borderline* note, and 13 rewritten rows note what the rules above call borderline, a slider named by its cause or a whole the default implies. Rows are in alphabetical order.
 
 | id | template | verdict | reason |
 |---|---|---|---|
-| action-chunking | budget-split | flag | Puts the steps a chunk executes against "the decision that produced them", in steps, but the rest is 6 steps (share_rest), so the default chunk of 6 draws the one decision as large as the chunk, 50%, where 6 against one would be 86% (share.ts:29-33). |
-| agentic-coding | budget-split | flag | Tells the reader to drag the task length, but the slider is `failed_trajectories`, the failures task length causes; and the completed share it gives for fifty actions, under a tenth, is out of reach, since 240 failed against a fixed 40 completed still leaves 14% (share.ts:29-33). |
-| aleatoric-uncertainty | budget-split | flag | Says the irreducible share swallows the rest as label noise rises; the rest is fixed at 40 (share.ts:29-33), so at the top of the slider, 120, label noise holds 75% and a quarter of the bar is still error a better model could remove. |
-| autotuning | budget-split | flag | Puts the configurations measured against "the one that ships", in candidates, but the rest is 8 candidates (share_rest), so the default of 8 tried draws 50% where 8 against one would be 89% (share.ts:29-33). |
-| beam-search-tradeoffs | budget-split | flag | Tells the reader to drag the beam width up, but the slider is `model_errors`, and a wider beam would shrink the search errors, which the template holds fixed at 40 (share.ts:29-33). Model error never takes everything either: at the top of the slider it is 86%. |
-| benchmark-contamination | budget-split | flag | Promises a weak model closing the gap; there is one score split and no second model to close on. The slider reads as a contamination rate, and at the default, 10, the bar agrees at 10%, but the rest is fixed at 90 (share.ts:29-33), so a rate of 50 draws 36% memorised against 64% genuine, and the two segments never meet either. |
-| certified-robustness | budget-split | flag | Names the rest as the clean accuracy given up and says the classifier gets worse as the noise rises; the rest is fixed at 18 (share.ts:29-33), so its share falls from 75% at the default to 9% at the top, and the cost the caption says grows is drawn shrinking. |
-| context-window | budget-split | flag | Says the conversation crowds everything else out; the reserve is fixed at 1,096 tokens (share.ts:29-33), so at the top of the slider, 4,096 tokens used, it still holds 21% of the bar. |
-| convolutional-network | budget-split | flag | Says the convolution's bar never moves; there is one bar, and the convolution is its right-hand segment, which narrows from 67% at the default to 9% at the top (share.ts:29-33, BudgetSplit.tsx:70-75). Its count is fixed, but on screen it moves as much as the dense part does. |
-| decision-tree | budget-split | flag | Says the training set becomes pure as the tree deepens; the impurity left at the leaves is fixed at 7 (share.ts:29-33), so at the top of the slider, 20 removed, 26% of the bar is still impurity. The slider is the impurity removed, not the depth the caption names. |
-| deduplication | budget-split | flag | Puts the repeated copies against the document's "single original", in copies, but the rest is 6 copies (share_rest), so the default of 6 repeats draws 50% where 6 against one would be 86% (share.ts:29-33). |
-| elo-rating | budget-split | flag | Says the unresolved share shrinks with the square root of the votes; the template draws it as 40 / (votes + 40) (share.ts:29-33), which falls like one over the votes, so quadrupling them from 40 to 160 takes it from 50% to 20%, not to 25%. |
-| energy-cost-of-inference | budget-split | flag | Says "the two lines cross exactly once"; the template draws one stacked bar and no lines (BudgetSplit.tsx:70-75). What does happen once is the serving share crossing half, at 100 against training's fixed 100 (share.ts:29-33). |
-| feature-pyramid | budget-split | flag | Asks the reader to drag the levels up and watch the bar stop, because each level has a quarter of the one below; the slider adds coarse pixels one at a time, not levels, so the bar climbs a point at 25 of its 33 steps and stops only where the slider ends, at 33, on the 25% the caption gives (share.ts:29-33). |
-| feed-forward-network | budget-split | flag | Says d_ff at the conventional 4× d_model takes two thirds; the header shows `d_model = 512`, and at d_ff 2,048 the bar reads 50%, because `share_rest` is 2,048, four times d_model rather than the two times the engineer caption's formula uses (share.ts:29-33). Two thirds arrives at 4,096, eight times d_model, so that caption's "exactly 4/6" fails too. |
-| few-shot-learning | budget-split | flag | Puts the support examples against "the single query being classified", in examples, but the rest is 4 examples (share_rest), so the default of 4 support examples draws 50% where 4 against one would be 80% (share.ts:29-33). |
-| flash-attention | budget-split | flag | Puts the traffic tiling saves against what a materialised score matrix would move, which contains it, but the template draws the two side by side (share.ts:29-33): at the default tile, 128, the saving equals the whole and fills half the bar. The trade the drag promises, on-chip residency against passes, has no mark either. |
-| flow-matching | budget-split | flag | Puts the evaluations spent against "the single evaluation a perfectly straight path would need", in evaluations, but the rest is 6 evaluations (share_rest), so the default of 6 steps draws 50% where 6 against one would be 86% (share.ts:29-33). |
-| gradient-accumulation | budget-split | flag | Says peak memory falls as the micro-batch count rises; the part is the activations' share of memory, and raising the control raises it (share.ts:7-11), from 50% at the default 4 to 89% at 32, so the figure shows activations taking more of memory, not less. The step taking longer is not drawn. |
-| gradient-leakage | budget-split | flag | Puts the examples summed into the gradient against "the single example an attacker wants back", in examples, but the rest is 4 examples (share_rest), so the default batch of 4 draws 50% where 4 against one would be 80% (share.ts:29-33). |
-| hierarchical-rl | budget-split | flag | Puts the steps an option runs against "the decision that launched it", in steps, but the rest is 8 steps (share_rest), so the default option of 8 draws the one decision as large as the option, 50%, where 8 against one would be 89% (share.ts:29-33). |
-| hybrid-search | budget-split | flag | Says the drag slides the ranking between the two scores; the lexical weight is fixed at 50 (share.ts:29-33), so the left end is all lexical but the top of the slider, 100, still draws 33% lexical, and the ranking never reaches the dense end. |
-| image-generation-evaluation | budget-split | flag | Asks the reader to watch a distribution metric stay perfectly happy; no metric is drawn, only the memorised share of the images, which rises from 33% at the default to 91% at the top (share.ts:29-33), so the one thing on screen moves and nothing stays put. |
-| implicit-feedback | budget-split | flag | Puts the sampled negatives against "the single positive they are ranked against", in items, but the rest is 8 items (share_rest), so the default of 8 negatives draws 50% where 8 against one would be 89% (share.ts:29-33). |
-| kernel-fusion | budget-split | flag | Promises the traffic collapsing into one pass; the operations still round-tripping are fixed at 5 (share.ts:29-33), so at the top of the slider, 16 fused, 24% of the bar still goes through main memory. |
-| loss-spike | budget-split | flag | Says the replay eats the run; the steps that stuck are fixed at 4,000 (share.ts:29-33), so at the top of the slider, 12,000 replayed, they still hold 25% of the bar. |
-| lottery-ticket-hypothesis | budget-split | flag | Puts the winning subnetwork against the network it was found inside, but the template draws the two side by side, so a ticket as large as the whole network, 24, fills half the bar (share.ts:29-33), and the ticket only approaches the whole once it is ten times the network it is part of, 256 at the top of the slider. |
-| manifold-hypothesis | budget-split | flag | Puts the intrinsic dimension against the ambient dimensions it is stored in, which contain it, but the template draws the two side by side (share.ts:29-33), so data filling all 760 ambient dimensions occupies half the bar, and the slider runs on to 800. |
-| merge-vs-ensemble | budget-split | flag | Says the merge's bar never moves; there is one bar, and the merge is its right-hand segment, which narrows from 50% at the default to 7% at the top (share.ts:29-33, BudgetSplit.tsx:70-75). Its cost is fixed, but on screen it moves as much as the ensemble's does. |
-| meta-learning | budget-split | flag | Puts the adaptation steps against "the single step the meta-objective is trained through", in steps, but the rest is 6 steps (share_rest), so the default of 6 adaptation steps draws 50% where 6 against one would be 86% (share.ts:29-33). |
-| multilingual-model | budget-split | flag | Says each language's share keeps thinning while the gain from sharing saturates; the share left to one language is drawn as 6 / (languages + 6) (share.ts:29-33), whose fall flattens, 17 points from the default, 6, to 12, and none at all from 88 to 96, where the bar reads 94 against 6 throughout. |
-| numerical-stability | budget-split | flag | Puts the digits destroyed against the digits the format started with, which contain them, but the template draws the two side by side (share.ts:29-33): destroying all 24 fills half the bar, and the answer only becomes mostly rounding error past 24, more digits than the format has, up to 120 on the slider. The slider is the digits cancelled, not the operands' agreement the caption names. |
-| patch-embedding | budget-split | flag | Promises a smaller patch crowding out everything else; the rest of the attention budget is fixed at 1,852 tokens (share.ts:29-33), so at the top of the slider, 3,136 tokens, the image holds 63% and everything else still 37%. |
-| principal-component-analysis | budget-split | flag | Promises a few components carrying most of the variance; the captured share is components / (components + 90) (share.ts:29-33), so 10 components carry 10%, half takes 90, and the top of the slider, 200, reaches 69%. Each early component adds about a point, the same as the next, so nothing shows the first few carrying most. |
-| process-supervision | budget-split | flag | Puts the step labels against "the single bit an outcome-only reward gives", in signals, but the rest is 20 signals (share_rest), so the default of 3 step labels draws 13% where 3 against one would be 75% (share.ts:29-33). The slider is the step labels, not the reasoning length the caption names. |
-| rollback | budget-split | flag | Says the damage grows linearly with the duration; the bar draws minutes / (minutes + 60) (share.ts:29-33), which saturates: the first hour takes it from 0% to 50%, the fourth from 75% to 80%. |
-| script-and-orthography | budget-split | flag | Puts the byte variants against "the one a normaliser would keep", in variants, but the rest is 12 variants (share_rest), so the default of 4 variants draws 25% where 4 against one would be 80% (share.ts:29-33). |
-| search-over-thoughts | budget-split | flag | Asks the reader to watch the cost explode, branching factor to the depth; the slider adds calls in equal steps of 25 rather than branching, and the share it draws flattens as they grow (share.ts:7-11), from 38% at the default to 95%, slowing the whole way. |
-| self-consistency | budget-split | flag | Puts the answers beyond the first against "the single sample a greedy decode would have given", in samples, but the rest is 20 samples (share_rest), so the default of 4 extra answers draws 17% where 4 against one would be 80% (share.ts:29-33). |
-| self-play | budget-split | flag | Puts the past versions in the pool against "the current best alone", in versions, but the rest is 20 versions (share_rest), so the default pool of 4 draws 17% where 4 against one would be 80% (share.ts:29-33). |
-| sequence-labelling | budget-split | flag | Asks the reader to watch entities fail far faster than tokens do; the slider is `broken_entities`, not the token error rate the caption names, and no token rate is drawn to compare with, so the broken share, 13% to 86%, is the only rate on screen (share.ts:29-33). |
-| sparsity-hardware | budget-split | flag | Asks the reader to drag the model's sparsity up and watch the bar stop at half; the slider is `skipped_weights`, not sparsity, so the bar climbs the whole way, 32% at 48, and reaches half only where the slider ends, at 100 (share.ts:29-33). No setting shows sparsity rising while the skipped share holds, which is the caption's point. |
-| speech-representation-learning | budget-split | flag | Says that past about half there is little context left; the visible frames are fixed at 52 (share.ts:29-33), so at the top of the slider, 100 masked, 34% of the bar is still visible, and no position shows little context. |
-| streaming-synthesis | budget-split | flag | Puts the units per chunk against "the unit that must arrive before audio starts", in units, but the rest is 4 units (share_rest), so the default chunk of 4 draws 50% where 4 against one would be 80% (share.ts:29-33). |
-| tiling | budget-split | flag | Puts the uses of each loaded value against "the load itself", in accesses, but the rest is 6 accesses (share_rest), so the default of 6 uses draws 50% where 6 against one load would be 86% (share.ts:29-33). The cliff where the tile stops fitting is not drawn either: the share rises smoothly to 94% at the top. |
-| transformer-block | budget-split | flag | Says d_ff at the conventional 4× d_model takes two thirds; the header shows `d_model = 512`, and at d_ff 2,048 the bar reads 50%, because `share_rest` is 2,048, four times d_model rather than two (share.ts:29-33). Two thirds arrives at 4,096, eight times d_model. |
-| variational-autoencoder | budget-split | flag | Defines the bar as the KL term in nats and asks the reader to drag the KL weight to watch the latent pulled toward the prior; the slider is `kl_nats`, and raising it raises the KL term's share, from 17% at the default to 83% (share.ts:7-11), while a latent pulled toward the prior carries fewer nats, not more. |
-| weight-averaging | budget-split | flag | Puts the checkpoints in the averaging window against "the single final one you would otherwise ship", in checkpoints, but the rest is 20 checkpoints (share_rest), so the default window of 6 draws 23% where 6 against one would be 86% (share.ts:29-33). |
 | ablation | budget-split | pass | Borderline: there is no component control to double the untried set or grow the tried set by one; the slider adds untried combinations in steps of 20 and the tried set stays at 20 (share.ts:29-33). Coverage collapsing is drawn. |
 | accelerator-utilization | budget-split | pass |  |
+| action-chunking | budget-split | pass | rewritten (#567): the rest is now a fixed six for scale, not one decision; the chunk's share runs 50% at the default 6 to 94% at 96 (share.ts:29-33). |
 | activation-checkpointing | budget-split | pass | Borderline: the default, 6 kept against 30 recomputed, is a 36-layer stack, yet at the slider's 36, every layer kept, the bar still shows 45% recomputed, because the rest is held fixed (share.ts:29-33). The caption names no layer count, so the figure misleads without the caption claiming anything it cannot show. |
 | activation-function | budget-split | pass |  |
 | activation-patching | budget-split | pass |  |
@@ -501,26 +453,32 @@ alphabetical order.
 | adversarial-example | budget-split | pass |  |
 | adversarial-training | budget-split | pass |  |
 | agent-evaluation | budget-split | pass |  |
-| agent-memory | budget-split | pass |  |
+| agent-memory | budget-split | pass | rewritten (#567): the working space is no longer said to disappear; its 2,000 tokens are fixed, and their share falls from 50% at the default to 6% at 30,000 (share.ts:29-33). |
+| agentic-coding | budget-split | pass | rewritten (#567): the slider is named as the failures, with task length as their cause, and the unreachable tenth is gone; failure runs 17% at the default 8 to 86% at 240 against a fixed 40 (share.ts:29-33). |
+| aleatoric-uncertainty | budget-split | pass | rewritten (#567): "swallow the rest" is now "come to dominate"; label noise passes half at 42 and holds 75% at 120 (share.ts:29-33). |
 | annotation-quality | budget-split | pass |  |
 | any-to-any-model | budget-split | pass | Borderline: the quadratic attention cost the caption says comes with the image tokens is not drawn. The bar splits tokens (share.ts:29-33), not attention cost, which would grow with their square, and the token share is what it asks the reader to watch. |
 | approximate-nearest-neighbor | budget-split | pass | Borderline: the default, 200 examined against 9,800 never looked at, is a collection of 10,000, yet at the slider's 10,000 the bar still shows 51% examined, because the rest is held fixed (share.ts:29-33). The caption names no collection size, so the figure misleads without the caption claiming anything it cannot show. |
 | arithmetic-intensity | budget-split | pass |  |
 | audio-generation | budget-split | pass |  |
-| audio-visual-learning | budget-split | pass |  |
+| audio-visual-learning | budget-split | pass | rewritten (#567): the useful hours are fixed at 30, so it is their share that shrinks, 60% at the default to 7% at 400 (share.ts:29-33). |
 | autoencoder | budget-split | pass |  |
+| autotuning | budget-split | pass | rewritten (#567): the rest is now a fixed eight for scale, not the one that ships; the measured share runs 50% at 8 to 94% at 128 (share.ts:29-33). |
 | backdoor-attack | budget-split | pass | Borderline: "clean accuracy does not move anywhere along this bar" is about a quantity that is not drawn, and the one clean thing on screen, the examples without the trigger, narrows from 87% at the default to 11% at the top (share.ts:29-33). What it asks the reader to watch, the backdoor taking hold, is drawn. |
 | batch-inference | budget-split | pass |  |
 | batch-normalization | budget-split | pass |  |
 | batch-size | budget-split | pass | Borderline: throughput is not on screen. What is, the batch's share of the step, rises and slows as the batch grows (share.ts:7-11), which is the diminishing return the caption pairs it with. |
 | bayesian-inference | budget-split | pass |  |
+| beam-search-tradeoffs | budget-split | pass | rewritten (#567): the slider is named as the model errors it is, and no beam is said to move anything on screen; model error runs 11% at the default 5 to 86% at 240 against a fixed 40 (share.ts:29-33). |
 | bellman-equation | budget-split | pass |  |
+| benchmark-contamination | budget-split | pass | rewritten (#567): no second model or gap closing; memorisation runs 10% at the default 10 to 36% at 50 against a fixed 90 (share.ts:29-33). |
 | bias-mitigation | budget-split | pass | Borderline: "it can never be zero" sits beside a slider whose left end, 0, draws 0% given up (share.ts:29-33); read as true of any binding constraint, it describes the concept rather than a position on the bar. The cost climbing is drawn. |
 | bias-variance-tradeoff | budget-split | pass |  |
 | candidate-generation | budget-split | pass |  |
 | carbon-accounting | budget-split | pass | Borderline: from the default 20 to the top, 400, the run's emissions grow twentyfold, but the bar draws their share against the fixed energy, which rises from 40% to 93% (share.ts:29-33). Read as the emissions segment widening, the multiplying is drawn. |
 | catastrophic-forgetting | budget-split | pass |  |
 | causal-inference | budget-split | pass |  |
+| certified-robustness | budget-split | pass | rewritten (#567): the rest is now a fixed eighteen for scale, not the accuracy given up, so nothing that should grow is drawn shrinking; the radius runs 25% at the default 6 to 91% at 192 (share.ts:29-33). |
 | chain-of-thought | budget-split | pass |  |
 | checkpointing-strategy | budget-split | pass | Borderline: the slider is `checkpoint_minutes`, the minutes an hour spent writing, rather than the frequency the caption names. The write taking the run is drawn, though only just: 60% at the top. |
 | chunking | budget-split | pass | Borderline: the caption's "rest of a chunk" is the left, solid segment, labelled `filler-tokens`, while the template labels the right segment, the answering span, `rest` (BudgetSplit.tsx:55-56, 78-83). The word points at opposite sides in the caption and on the bar. |
@@ -529,7 +487,7 @@ alphabetical order.
 | code-search | budget-split | pass |  |
 | code-switching | budget-split | pass |  |
 | cold-start | budget-split | pass |  |
-| collaborative-filtering | budget-split | pass |  |
+| collaborative-filtering | budget-split | pass | rewritten (#567): the matrix no longer fills; observed pairs run 8% at the default 4 to 84% at 256 against the fixed 48 (share.ts:29-33). |
 | collective-communication | budget-split | pass | Borderline: the slider is `peers`, the ring size less one, so a reader taking its value for the ring size is off by one. Saturating just below the whole is drawn, 98% at the top. |
 | compilation-cache | budget-split | pass |  |
 | compression-quality-tradeoff | budget-split | pass |  |
@@ -542,12 +500,14 @@ alphabetical order.
 | constrained-decoding | budget-split | pass | Borderline: the default, 400 legal against 31,600 masked, is a 32,000-token vocabulary, yet at the top of the slider the bar still shows half masked, because the rest is held fixed (share.ts:29-33). The caption names no vocabulary size, so the figure misleads without the caption claiming anything it cannot show. |
 | contact-dynamics | budget-split | pass |  |
 | context-compression | budget-split | pass |  |
+| context-window | budget-split | pass | rewritten (#567): "crowd everything else out" is now "come to dominate"; usage runs 48% at the default 1,024 to 79% at 4,096 against a fixed 1,096 (share.ts:29-33). |
 | continual-learning | budget-split | pass |  |
 | continuous-batching | budget-split | pass |  |
 | convexity | budget-split | pass |  |
+| convolutional-network | budget-split | pass | rewritten (#567): it is the convolution's count, not its bar, that is said not to move, which share_rest holds; the slider is the dense count, named by its cause, resolution, beside what visibly moves; the dense share runs 33% at 6 to 91% at 120 (share.ts:29-33). |
 | counterfactual | budget-split | pass |  |
 | credit-assignment | budget-split | pass | Borderline: the slider and the solid segment are labelled `trajectory_length`, the whole trajectory, while the caption makes that segment only the decisions too far back for the reward to reach. The share it asks the reader to watch, the unattributable part taking over, is drawn. |
-| cross-lingual-transfer | budget-split | pass |  |
+| cross-lingual-transfer | budget-split | pass | rewritten (#567): the labelled requirement is fixed at 6, so it is its share that shrinks, 50% at the default to 6% at 96 (share.ts:29-33). |
 | cross-modal-retrieval | budget-split | pass |  |
 | cross-validation | budget-split | pass | Borderline: the default, 200 held out against 800 trained on, is a dataset of 1,000, yet at the slider's 900 the bar shows 53% held out where 900 of 1,000 would be 90%, because the rest is held fixed (share.ts:29-33). The caption names no dataset size, so the figure misleads without the caption claiming anything it cannot show. |
 | curriculum | budget-split | pass |  |
@@ -559,10 +519,12 @@ alphabetical order.
 | data-provenance | budget-split | pass | Borderline: "this bar only moves one way" is true of a real corpus, not of the figure, whose slider drags both ways and whose bar follows it (BudgetSplit.tsx:110-119). What it asks the reader to watch, the unattributed count taking over, is drawn. |
 | data-versioning | budget-split | pass |  |
 | deceptive-alignment | budget-split | pass | Borderline: the slider is `untested_conditions`, the conditions never visited, rather than the space of possible triggers the caption names. The untested region dominating is drawn, 93% at the top. |
+| decision-tree | budget-split | pass | rewritten (#567): no pure training set; the slider is the impurity removed, named by its cause, depth, beside what visibly moves; it runs 30% at the default 3 to 74%, just short of three quarters, at 20 against a fixed 7 (share.ts:29-33). |
 | decoder-only-transformer | budget-split | pass |  |
+| deduplication | budget-split | pass | rewritten (#567): the rest is now a fixed six for scale, not a single original; the repeats' share runs 50% at 6 to 94% at 96 (share.ts:29-33). |
 | deep-ensemble | budget-split | pass |  |
 | denoising-schedule | budget-split | pass | Borderline: "the total is yours to divide" describes one budget re-divided, but the template holds the late steps at 18 and grows the total as the high-noise steps rise (share.ts:29-33). In share terms, which is what is drawn, detail does lose the budget. |
-| differential-privacy | budget-split | pass |  |
+| differential-privacy | budget-split | pass | rewritten (#567): the rest is now a fixed six for scale, not a budget held back that runs down; spending runs 50% at the default 6 to 94% at 96 (share.ts:29-33). |
 | disaggregated-serving | budget-split | pass | Borderline: "both terms grow with prompt length", but on screen only the transfer does; the time the split saves is the fixed rest, 40 (share.ts:29-33), and there is no prompt-length control. The gain disappearing is drawn, 9% left at the top. |
 | disparate-impact | budget-split | pass |  |
 | document-understanding | budget-split | pass |  |
@@ -570,9 +532,11 @@ alphabetical order.
 | effective-context-length | budget-split | pass | Borderline: the slider is `unusable_context`, the advertised length less the 8 it still performs over, so its value is not the advertised length the caption names. The unusable share dominating is drawn, though it already holds 75% at the default. |
 | elastic-training | budget-split | pass |  |
 | elastic-weight-consolidation | budget-split | pass |  |
+| elo-rating | budget-split | pass | rewritten (#567): the square-root law is gone; the unresolved share is 40 / (votes + 40), which falls fastest at the left, 83% at the default 8 to 9% at 400 (share.ts:29-33). |
 | embodiment-gap | budget-split | pass |  |
 | encoder-decoder | budget-split | pass |  |
-| energy-cost-of-training | budget-split | pass |  |
+| energy-cost-of-inference | budget-split | pass | rewritten (#567): the two lines are now the bar passing half, which it does once, at 100 against training's fixed 100; serving runs 17% at the default 20 to 88% at 700 (share.ts:29-33). |
+| energy-cost-of-training | budget-split | pass | rewritten (#567): "take the bill" is now "most of"; overhead runs 25% at the default 20 to 87% at 400 against a fixed 60 (share.ts:29-33). |
 | ensemble-methods | budget-split | pass |  |
 | entity-linking | budget-split | pass | Borderline: there is no depth control, and "81% at four" is not a position on the slider: the default, 6, leaves 87% intact and the next step, 20, leaves 67% (share.ts:29-33). The drag the caption names, the broken count, is the slider, and end-to-end accuracy falling is drawn. |
 | epistemic-uncertainty | budget-split | pass |  |
@@ -585,28 +549,39 @@ alphabetical order.
 | exploration-exploitation | budget-split | pass | Borderline: the slider reads as the rate in percent, 10 at the default where the bar shows 10%, but the exploiting side is fixed at 90 (share.ts:29-33), so 50 draws 36% and the top, 100, draws 53%. The caption states no number, and the share it calls the rate does rise. |
 | exposure-bias | budget-split | pass |  |
 | failure-recovery | budget-split | pass |  |
+| feature-pyramid | budget-split | pass | rewritten (#567): the slider is named as the coarse pixels it is, and the bar stops only where the slider ends, at 33 of 100, which reads 25% (share.ts:29-33). |
 | feature-store | budget-split | pass |  |
 | federated-learning | budget-split | pass |  |
+| feed-forward-network | budget-split | pass | rewritten (#567): the caption no longer calls the bar the parameter split; d_ff against the fixed 2,048 reads 50% at 2,048 and 67% at 4,096 (share.ts:29-33). The engineer caption gives the true split and says where this bar reaches it. |
 | feedback-loop | budget-split | pass |  |
-| fill-in-the-middle | budget-split | pass |  |
+| few-shot-learning | budget-split | pass | rewritten (#567): the rest is now four queries, the share_rest the bar holds, not a single query; the support's share runs 50% at 4 to 97% at 128 (share.ts:29-33). |
+| fill-in-the-middle | budget-split | pass | rewritten (#567): "take the corpus" is now three quarters, which the top of the slider reads: 300 against a fixed 100 is 75% (share.ts:29-33). The slider is `fim_documents`, named by its cause, the rate, beside what visibly moves. |
 | fine-tuning | budget-split | pass |  |
 | fisher-weighted-merging | budget-split | pass |  |
+| flash-attention | budget-split | pass | rewritten (#567): the rest no longer contains the part, and the undrawn residency trade is gone; the saving runs 11% at 16 to 80% at 512 against a fixed 128 (share.ts:29-33). |
 | flops | budget-split | pass |  |
+| flow-matching | budget-split | pass | rewritten (#567): the rest is now a fixed six for scale, not the single evaluation a straight path needs; the share runs 50% at 6 to 94% at 96 (share.ts:29-33). |
 | foundation-model | budget-split | pass |  |
 | function-calling | budget-split | pass |  |
 | generative-adversarial-network | budget-split | pass |  |
 | gpu-memory-hierarchy | budget-split | pass |  |
+| gradient-accumulation | budget-split | pass | rewritten (#567): the bar is now the passes, which the micro-batch count raises, so nothing is drawn backwards; it runs 20% at 1 to 89% at 32 against a fixed 4 (share.ts:29-33). |
+| gradient-leakage | budget-split | pass | rewritten (#567): the rest is now a fixed four for scale, not the single example an attacker wants; the batch's share runs 50% at 4 to 97% at 128 (share.ts:29-33). |
 | grammar-constrained-decoding | budget-split | pass | Borderline: the slider is `masked_tokens`, the count strictness produces, rather than the strictness the caption names. Almost everything being masked is drawn, 91% at the top. |
 | graph-capture | budget-split | pass |  |
 | graph-convolution | budget-split | pass |  |
-| graph-expressivity | budget-split | pass | Borderline: the slider is `separable_pairs`, the pairs told apart, rather than the expressivity the caption names. The blind spot shrinking without reaching zero is drawn, 8% at the top. |
+| graph-expressivity | budget-split | pass | rewritten (#567): the blind spot is fixed at 24 pairs, so it is its share that shrinks, 67% at the default to 8% at 288 (share.ts:29-33). The slider is `separable_pairs`, named by its cause, expressivity, beside what visibly moves. |
 | graph-neural-network | budget-split | pass |  |
 | grokking | budget-split | pass |  |
 | grounding | budget-split | pass |  |
 | group-vs-individual-fairness | budget-split | pass |  |
 | grouped-query-attention | budget-split | pass |  |
+| hierarchical-rl | budget-split | pass | rewritten (#567): the rest is now a fixed eight for scale, not the launching decision; the option's share runs 50% at 8 to 94% at 128 (share.ts:29-33). |
 | human-evaluation | budget-split | pass |  |
 | human-in-the-loop | budget-split | pass |  |
+| hybrid-search | budget-split | pass | rewritten (#567): the dense end is no longer promised; the bar runs 0% at 0 to 67% at 100 against the fixed 50 (share.ts:29-33). |
+| image-generation-evaluation | budget-split | pass | rewritten (#567): no metric is asked to be watched; copies run 33% at the default 20 to 91% at 400 against a fixed 40 (share.ts:29-33). |
+| implicit-feedback | budget-split | pass | rewritten (#567): the rest is now eight positives, the share_rest the bar holds, not a single one; the negatives' share runs 50% at 8 to 94% at 128 (share.ts:29-33). |
 | implicit-regularization | budget-split | pass |  |
 | in-context-learning | budget-split | pass |  |
 | inductive-bias | budget-split | pass |  |
@@ -616,19 +591,20 @@ alphabetical order.
 | instance-segmentation | budget-split | pass | Borderline: the slider is `mask_heads`, the compute in them, rather than the object count the caption names. The per-object cost overtaking the per-image one is drawn, past 40. |
 | instruction-tuning | budget-split | pass |  |
 | instrumental-variable | budget-split | pass |  |
-| interconnect-topology | budget-split | pass | Borderline: the slider is `cross_node_bytes`, the traffic itself, rather than the spread of the chattiest parallelism the caption names. The slow tier taking the traffic is drawn, 83% at the top. |
+| interconnect-topology | budget-split | pass | rewritten (#567): "take the traffic" is now "most of"; the slow tier runs 25% at the default 20 to 83% at 300 against a fixed 60 (share.ts:29-33). The slider is `cross_node_bytes`, named by its cause, the parallelism's spread, beside what visibly moves. |
 | intervention | budget-split | pass |  |
 | invariant-risk-minimization | budget-split | pass |  |
 | jailbreak | budget-split | pass | Borderline: the slider and the solid segment are labelled `attempts`, while the caption makes that segment the prompts that get through, so every added attempt is drawn as a success against a fixed 24 refusals (share.ts:29-33). The success share it asks the reader to watch does grow. |
 | job-scheduling | budget-split | pass |  |
 | k-means-clustering | budget-split | pass | Borderline: the slider is `variance_removed`, not k, so each step removes the same variance; the shrinking gain on screen is the share's own curve (share.ts:7-11) rather than each cluster buying less. The share does slow as claimed. |
 | k-nearest-neighbors | budget-split | pass |  |
+| kernel-fusion | budget-split | pass | rewritten (#567): no collapse into one pass; on-chip work runs 38% at the default 3 to 76% at 16 against a fixed 5 (share.ts:29-33). |
 | kl-divergence | budget-split | pass |  |
 | knowledge-conflict | budget-split | pass |  |
 | knowledge-graph | budget-split | pass |  |
-| knowledge-graph-embedding | budget-split | pass |  |
+| knowledge-graph-embedding | budget-split | pass | rewritten (#567): the representable patterns are fixed at 4, so the reach falls as a share, 50% at the default to 6% at 60 (share.ts:29-33). |
 | kv-cache | budget-split | pass |  |
-| latent-diffusion | budget-split | pass | Borderline: the default, 8 latent cells against 56 removed, is a 64-cell side, yet at the slider's 64, no compression at all, the bar still shows 47% removed, because the rest is held fixed (share.ts:29-33). The caption names no pixel size, so the figure misleads without the caption claiming anything it cannot show. |
+| latent-diffusion | budget-split | pass | rewritten (#567): the saving is fixed at 56, so it is its share that shrinks, 87% at the default 8 to 47% at 64 (share.ts:29-33). As before, the 64-cell side the default implies still draws 47% removed at the slider's 64; the caption names no pixel size. |
 | length-extrapolation | budget-split | pass | Borderline: the slider is `unseen_pairs`, not the inference length the caption names, and no position on it is marked as ten times the training length. Unseen distances taking the sequence is drawn, 92% at the top. |
 | likelihood-vs-sample-quality | budget-split | pass |  |
 | linear-regression | budget-split | pass |  |
@@ -639,28 +615,33 @@ alphabetical order.
 | long-short-term-memory | budget-split | pass |  |
 | lora | budget-split | pass |  |
 | loss-landscape | budget-split | pass |  |
+| loss-spike | budget-split | pass | rewritten (#567): "eat the run" is now three quarters; the replay runs 7% at the default 300 to 75% at 12,000 against a fixed 4,000 (share.ts:29-33). |
 | lost-in-the-middle | budget-split | pass | Borderline: the slider is `middle_positions`, the context length less the 20 positions at the ends, rather than the context length the caption names. The middle taking almost all of it is drawn, 95% at the top. |
+| lottery-ticket-hypothesis | budget-split | pass | rewritten (#567): the rest is now a fixed 24 for scale, not the network containing the ticket; the ticket runs 20% at the default 6 to 91% at 256 (share.ts:29-33). |
 | low-resource-language | budget-split | pass |  |
 | machine-translation | budget-split | pass |  |
 | machine-unlearning | budget-split | pass |  |
+| manifold-hypothesis | budget-split | pass | rewritten (#567): the rest is now the ambient dimensions left empty, not the space containing the data; the default, 40 against 760, reads 5% (share.ts:29-33). |
 | markov-decision-process | budget-split | pass |  |
 | maximum-likelihood | budget-split | pass |  |
 | mechanistic-interpretability | budget-split | pass |  |
 | memorisation | budget-split | pass |  |
-| memory-bandwidth-wall | budget-split | pass | Borderline: the slider is `memory_bound_kernels`, the count, rather than the hardware generation the caption names. Memory-bound taking the workload is drawn, 89% at the top. |
+| memory-bandwidth-wall | budget-split | pass | rewritten (#567): "take the workload" is now "most of"; memory-bound kernels run 17% at the default 6 to 89% at 240 against a fixed 30 (share.ts:29-33). The slider is `memory_bound_kernels`, named by its cause, the hardware generation, beside what visibly moves. |
 | memory-planning | budget-split | pass |  |
 | merge-interference | budget-split | pass | Borderline: "the useful signal grows only linearly", but on screen it is the fixed rest, 30, and does not grow at all (share.ts:29-33); there is no model-count control for the square either. The contested set taking over is drawn. |
-| message-passing | budget-split | pass |  |
-| minimum-description-length | budget-split | pass | Borderline: at the top of the slider, 192, the saving still holds 11% of the bar (share.ts:29-33), short of being consumed; read as the model bits outweighing the saving, which they do past 24, it is drawn. |
+| merge-vs-ensemble | budget-split | pass | rewritten (#567): it is the merge's cost, share_rest 1, that is said to stay, not its bar; the ensemble runs 50% at the default 1 to 93% at 13 (share.ts:29-33). |
+| message-passing | budget-split | pass | rewritten (#567): "swallow the graph" is now outgrowing the fixed 36, which reach passes at 36; it runs 25% at the default 12 to 91% at 384 (share.ts:29-33). |
+| meta-learning | budget-split | pass | rewritten (#567): the rest is now a fixed six for scale, not a single meta-step; adaptation's share runs 50% at 6 to 94% at 96 (share.ts:29-33). |
+| minimum-description-length | budget-split | pass | rewritten (#567): the saving is fixed at 24 bits and is no longer said to be consumed; the model's bits pass it at 24 and reach 89% at 192 (share.ts:29-33). |
 | mixed-precision-training | budget-split | pass |  |
-| mixture-of-depths | budget-split | pass |  |
+| mixture-of-depths | budget-split | pass | rewritten (#567): the processed tokens are fixed at 40, so it is their share that falls, 50% at the default to 9% at 400 (share.ts:29-33). |
 | modality-fusion | budget-split | pass |  |
 | modality-imbalance | budget-split | pass |  |
-| mode-collapse | budget-split | pass |  |
-| mode-connectivity | budget-split | pass |  |
+| mode-collapse | budget-split | pass | rewritten (#567): coverage no longer disappears; the covered modes are fixed at 18 and hold 9% at 192 (share.ts:29-33). |
+| mode-connectivity | budget-split | pass | rewritten (#567): the wall no longer disappears; the straight-line barrier is fixed at 6, and the removed part runs 50% at the default to 94% at 96 (share.ts:29-33). |
 | model-based-rl | budget-split | pass |  |
 | model-card | budget-split | pass |  |
-| model-cascade | budget-split | pass | Borderline: the saving and the crossing past which the cascade costs more are costs, and no cost is drawn. The bar splits requests, and its halfway point, at 40 escalated, is not the price-ratio crossing the caption describes; the settled share shrinking is what it shows. |
+| model-cascade | budget-split | pass | rewritten (#567): the saving is no longer named; the cheaply settled requests are fixed at 40 and their share falls from 83% at the default to 9% at 400 (share.ts:29-33). The cost crossing is context: no cost is drawn, and the bar's halfway point, at 40, is not it. |
 | model-merging | budget-split | pass |  |
 | model-predictive-control | budget-split | pass |  |
 | model-soup | budget-split | pass |  |
@@ -670,24 +651,27 @@ alphabetical order.
 | multi-agent-systems | budget-split | pass |  |
 | multi-hop-question-answering | budget-split | pass |  |
 | multi-query-attention | budget-split | pass | Borderline: the slider is `heads_shared_away`, the head count less one, so a reader taking its value for the head count is off by one. The saving collapsing as it is dragged down is drawn. |
+| multilingual-model | budget-split | pass | rewritten (#567): the one language's share is now said to flatten, which 6 / (languages + 6) does: 50% at the default 6, 33% at 12, 6% from 88 to 96 (share.ts:29-33). |
 | mutual-information | budget-split | pass |  |
 | n-gram-model | budget-split | pass |  |
 | neural-audio-codec | budget-split | pass |  |
 | neuro-symbolic | budget-split | pass |  |
 | noise-contrastive-estimation | budget-split | pass | Borderline: the caption never says what the rest is; read as the one positive that "per positive" counts against, 16 negatives would draw 94%, not the 50% that `share_rest` 16 gives at the default (share.ts:29-33). The contrast dominating as negatives rise is drawn. |
-| normalizing-flow | budget-split | pass |  |
+| normalizing-flow | budget-split | pass | rewritten (#567): the cost is fixed at 8 and is no longer said to be recovered; the stack passes it at 8 and reaches 94% at 128 (share.ts:29-33). |
 | number-format | budget-split | pass |  |
+| numerical-stability | budget-split | pass | rewritten (#567): the rest is now the 24 digits that survive, not the format containing the lost ones, and the slider is named as the cancelled digits; they run 25% at the default 8 to 83% at 120 (share.ts:29-33). |
 | object-detection | budget-split | pass | Borderline: the slider is `background_anchors`, not the resolution the caption names, and its left end, 0, draws no background at all, where the caption says it was already almost all background. From the first step, 200, it is 91% and barely moves after, as claimed, rounding to 100% at the top, where the matching handful leaves the bar. |
 | offline-online-gap | budget-split | pass |  |
 | offline-rl | budget-split | pass |  |
 | offload | budget-split | pass |  |
-| open-weights | budget-split | pass |  |
+| open-weights | budget-split | pass | rewritten (#567): control no longer disappears; it is fixed at 40 and holds 9% at 400 (share.ts:29-33). |
 | operator-fusion-pass | budget-split | pass |  |
 | optimizer-state | budget-split | pass |  |
 | paged-attention | budget-split | pass | Borderline: the trade's other side, bookkeeping, has no mark. The side that does, the slack, falls as the block grows, from 80% at block 4 to 20% at 64 (share.ts:29-33), so on screen the drag shrinks fragmentation and gives nothing for it. |
 | parametric-vs-retrieved-knowledge | budget-split | pass |  |
 | parsing | budget-split | pass | Borderline: the slider is `ambiguous_spans`, the count, rather than the sentence length the caption names. Ambiguity dominating is drawn, 88% at the top. |
 | pass-at-k | budget-split | pass | Borderline: the default, k = 10 against 90 unsolved, reads as 10 problems of 100, and the slider runs to 100, where the bar shows 53% solved, because the unsolved are held fixed and k itself is drawn as the solved count (share.ts:29-33). The metric climbing is drawn. |
+| patch-embedding | budget-split | pass | rewritten (#567): no crowding out; the image runs 10% at the default 196, reads 60% at 2,744, 61% at 2,842 and 63% at 3,136 against a fixed 1,852 (share.ts:29-33). |
 | permutation-symmetry | budget-split | pass | Borderline: at the top of the slider, 200, the distinct solutions still hold 11% of the bar (share.ts:29-33), short of being swamped, though the caption itself says a share can only show this as saturation. |
 | pipeline-parallelism | budget-split | pass |  |
 | policy-gradient | budget-split | pass | Borderline: the slider is `variance_reduced`, the variance removed, rather than the baseline quality the caption names. How much of the noise the baseline removes is drawn. |
@@ -695,25 +679,27 @@ alphabetical order.
 | post-training-quantization | budget-split | pass |  |
 | prefill-and-decode | budget-split | pass |  |
 | prefix-caching | budget-split | pass |  |
+| principal-component-analysis | budget-split | pass | rewritten (#567): no claim that a few carry most; the captured share runs 10% at the default 10 to 69% at 200 against a fixed 90 (share.ts:29-33). |
+| process-supervision | budget-split | pass | rewritten (#567): the rest is now twenty outcome bits from twenty chains, the share_rest the bar holds, and the slider is named as the step labels it is; their share runs 13% at the default 3 to 94% at 300 (share.ts:29-33). |
 | production-monitoring | budget-split | pass | Borderline: the slider is `unlabelled_predictions`, the count, rather than the label latency the caption names. The unlabelled share taking everything is drawn, 91% at the top. |
 | program-repair | budget-split | pass | Borderline: the slider is `overfitted_patches`, the count, rather than the suite's weakness the caption names. The wrong patches taking over is drawn, 90% at the top. |
-| prompt-engineering | budget-split | pass |  |
+| prompt-engineering | budget-split | pass | rewritten (#567): the investment no longer evaporates; the surviving part is fixed at 30, and the lost part runs 17% at the default 6 to 91% at 300 (share.ts:29-33). |
 | prompt-injection | budget-split | pass | Borderline: the trusted part is already the minority where the slider opens, 25% at 3,000 untrusted tokens; it is the majority only below 1,000, to the left of the default. Dragging up from the default shrinks it further, to 5%. |
 | prompt-tuning | budget-split | pass |  |
-| promptable-segmentation | budget-split | pass |  |
+| promptable-segmentation | budget-split | pass | rewritten (#567): the encoder's share no longer falls away; it is half between 180 and 210 clicks and still 18% at 900 against a fixed 200 (share.ts:29-33). |
 | proprioception | budget-split | pass |  |
 | prosody-control | budget-split | pass |  |
-| proxy-variable | budget-split | pass | Borderline: the slider is `proxy_signal`, the predictive power through proxies, rather than the proxy's correlation the caption names. The channel taking the model is drawn, 87% at the top. |
+| proxy-variable | budget-split | pass | rewritten (#567): "take the model" is now "carry most of"; the proxy runs 17% at the default 8 to 87% at 260 against a fixed 40 (share.ts:29-33). The slider is `proxy_signal`, named by its cause, the proxy's correlation, beside what visibly moves. |
 | pruning | budget-split | pass |  |
 | q-learning | budget-split | pass | Borderline: consecutive samples already hold only 25% where the slider opens, 24 replayed updates against 8; they dominate only below 8, to the left of the default. Dragging up from the default shrinks them further, to 6%. |
 | qlora | budget-split | pass |  |
 | quantized-kv-cache | budget-split | pass |  |
-| rate-distortion | budget-split | pass |  |
+| rate-distortion | budget-split | pass | rewritten (#567): the distortion is fixed at 18 bits, so it is its share that shrinks, 75% at the default 6 to 11% at 144 (share.ts:29-33). |
 | react | budget-split | pass |  |
 | reasoning-rl | budget-split | pass | Borderline: the slider is `unverifiable_problems`, the count, rather than the domain's width the caption names. The checkable set becoming the small part is drawn, 7% at the top. |
 | reasoning-trace | budget-split | pass |  |
 | recurrent-neural-network | budget-split | pass |  |
-| red-teaming | budget-split | pass |  |
+| red-teaming | budget-split | pass | rewritten (#567): the blind spot is now said never to close, which the fixed 18 cannot; the probed share runs 25% at the default 6 to 91% at 192 (share.ts:29-33). |
 | regression-suite | budget-split | pass |  |
 | repository-context | budget-split | pass | Borderline: the slider is `excluded_tokens`, the repository less the 32 that fit, rather than the repository size the caption names. Almost all of it falling outside is drawn, 96% at the top. |
 | representation-bias | budget-split | pass |  |
@@ -722,30 +708,39 @@ alphabetical order.
 | reward-hacking | budget-split | pass | Borderline: the slider is `proxy_gain`, the reward gained, rather than the optimisation pressure the caption names. The proxy coming apart from the fixed true quality is drawn. |
 | reward-model | budget-split | pass |  |
 | reward-shaping | budget-split | pass |  |
+| rollback | budget-split | pass | rewritten (#567): the linear claim is gone; the bar reads 50% at 60 minutes and 80% at 240 against the fixed 60 (share.ts:29-33). |
 | saddle-point | budget-split | pass |  |
 | safety-benchmark-validity | budget-split | pass |  |
 | safety-envelope | budget-split | pass | Borderline: the slider is `vetoed_commands`, the count, rather than the envelope's tightness the caption names. The policy losing authority as vetoes rise is drawn. |
 | sandboxing | budget-split | pass |  |
 | scalable-oversight | budget-split | pass | Borderline: at the top of the slider, 500, the outputs a supervisor can check still hold 11% of the bar (share.ts:29-33), short of training on nothing anyone confirmed. The unverifiable share taking over is drawn. |
 | schema-conformance | budget-split | pass | Borderline: every output on the bar is conformant, so conformity is the whole bar and cannot be seen rising; what moves is the wrong share, 17% to 88%, against correctness fixed at 30 (share.ts:29-33). The slider is the wrong outputs, not the schema's tightness the caption names. |
+| script-and-orthography | budget-split | pass | rewritten (#567): the rest is now twelve canonical strings, the share_rest the bar holds, not the one a normaliser keeps; the variants' share runs 25% at the default 4 to 94% at 192 (share.ts:29-33). |
+| search-over-thoughts | budget-split | pass | rewritten (#567): no exponential; the slider is named as the calls, with branching and depth as their cause; the tree runs 38% at the default 24 to 95% at 700 (share.ts:29-33). |
 | secure-aggregation | budget-split | pass |  |
-| selective-state-space | budget-split | pass |  |
-| self-reflection | budget-split | pass | Borderline: at the top of the slider, 6,000 reflection tokens, the task still holds 13% of the bar (share.ts:29-33), short of the notes crowding out the work. |
+| selective-state-space | budget-split | pass | rewritten (#567): "everything" is now "nearly everything"; the tokens let pass are fixed at 12 and hold 6% at 192 (share.ts:29-33). |
+| self-consistency | budget-split | pass | rewritten (#567): the rest is now a fixed twenty for scale, not a single greedy sample; voting's share runs 17% at the default 4 to 91% at 200 (share.ts:29-33). |
+| self-play | budget-split | pass | rewritten (#567): the rest is now a fixed twenty for scale, not the current best alone; the pool's share runs 17% at the default 4 to 94% at 300 (share.ts:29-33). |
+| self-reflection | budget-split | pass | rewritten (#567): "crowd out the work" is now "most of"; reflections run 25% at the default 300 to 87% at 6,000 against a fixed 900 (share.ts:29-33). |
 | self-supervised-learning | budget-split | pass |  |
 | semantic-segmentation | budget-split | pass | Borderline: the square of the stride is the law the caption gives for the pixel count, and there is no stride control; the slider adds pixels in equal steps of 32 and the share it draws flattens (share.ts:7-11). What it asks the reader to watch, guessing taking the image, is drawn, 94% at the top. |
+| sequence-labelling | budget-split | pass | rewritten (#567): no token rate is set beside it; the slider is named as the broken count, with the token error rate as its cause; it runs 13% at the default 6 to 86% at 240 (share.ts:29-33). |
 | sequence-parallelism | budget-split | pass |  |
 | sequence-to-sequence | budget-split | pass |  |
 | shadow-deployment | budget-split | pass | Borderline: mirrored requests duplicate the live traffic, so mirroring all of it, 100, is the most there is, and the bar draws that as 50%; the slider runs on to 400, four times the traffic being copied (share.ts:29-33). The second bill growing is drawn. |
 | shape-specialization | budget-split | pass | Borderline: the slider is `padding_waste`, the waste itself, rather than the bucket coarseness the caption names. The waste growing is drawn. |
+| sparsity-hardware | budget-split | pass | rewritten (#567): the slider is named as the skipped weights it is, and half is said to be where it ends, which it is: 100 against 100 reads 50% (share.ts:29-33). |
 | speaker-embedding | budget-split | pass |  |
 | specification-gaming | budget-split | pass | Borderline: the slider is `optimised_beyond_agreement`, the disagreement itself, rather than the optimisation pressure the caption names. The disagreement taking everything is drawn, 91% at the top. |
 | speculative-decoding | budget-split | pass | Borderline: the acceptance rate is not drawn, and nothing on screen turns where it "stops keeping up": the verify share falls from 80% to 33% the whole way (share.ts:29-33). Verification amortising is drawn. |
+| speech-representation-learning | budget-split | pass | rewritten (#567): "little context left" is now near two thirds masked, which the top of the slider reads: 100 against a fixed 52 is 66% (share.ts:29-33). |
 | speech-tokenization | budget-split | pass | Borderline: the slider is `acoustic_tokens`, rather than the acoustic levels the caption names, which set the tokens per frame. The acoustic tokens swamping the sequence is drawn, 97% at the top. |
 | stability-plasticity | budget-split | pass |  |
 | state-space-model | budget-split | pass |  |
 | statistical-significance | budget-split | pass |  |
 | straggler | budget-split | pass | Borderline: the mean step time the caption says barely moves is not drawn; the only mark, the waiting share, moves from 7% to 79% (share.ts:29-33). What it asks the reader to watch, waiting taking the step, is drawn. |
 | straight-through-estimator | budget-split | pass |  |
+| streaming-synthesis | budget-split | pass | rewritten (#567): the rest is now a fixed four for scale, not the one unit before audio starts; the chunk's share runs 50% at 4 to 97% at 128 (share.ts:29-33). |
 | structured-output | budget-split | pass | Borderline: the slider is `malformed_sequences`, the count, rather than the output length the caption names. The malformed set swallowing the space is drawn, 90% at the top. |
 | structured-sparsity | budget-split | pass | Borderline: the slider is `realised_speedup`, the compression that turns into latency, rather than the structure the caption names. The saving becoming real is drawn. |
 | superposition | budget-split | pass |  |
@@ -766,6 +761,7 @@ alphabetical order.
 | test-generation | budget-split | pass | Borderline: the slider is `generated_tests`, while the solid segment it sets is the behaviours exercised, so each test is drawn as one more behaviour reached. Coverage saturating below the specification is drawn, 90% at the top. |
 | test-time-compute | budget-split | pass |  |
 | throughput | budget-split | pass |  |
+| tiling | budget-split | pass | rewritten (#567): the rest is now a fixed six for scale, not the load itself, and the cliff is gone; the slider is named as the reuse it is, with tile size as its cause; the share runs 50% at 6 to 94% at 96 (share.ts:29-33). |
 | token-embedding | budget-split | pass |  |
 | tokenizer-fairness | budget-split | pass | Borderline: the slider is `extra_tokens`, the surcharge itself, rather than the fertility the caption names. The surcharge exceeding the message is drawn, past 6. |
 | tool-schema | budget-split | pass |  |
@@ -775,18 +771,21 @@ alphabetical order.
 | training-data-licensing | budget-split | pass |  |
 | training-observability | budget-split | pass |  |
 | training-serving-skew | budget-split | pass |  |
-| transfer-learning | budget-split | pass |  |
-| trend-decomposition | budget-split | pass |  |
-| two-tower-retrieval | budget-split | pass |  |
-| vanishing-gradient | budget-split | pass | Borderline: the exponential collapse is the gradient's, which is not drawn. The bar counts layers, and the trainable share falls as 20 / (attenuated + 20), neither exponential nor linear (share.ts:29-33), shrinking to 6% at the top. |
+| transfer-learning | budget-split | pass | rewritten (#567): the retrained layers are fixed at 12, so it is their share that falls, 75% at the default 4 to 5% at 240 (share.ts:29-33). |
+| transformer-block | budget-split | pass | rewritten (#567): the caption no longer calls the bar the parameter split; d_ff against the fixed 2,048 reads 50% at 2,048 and 67% at 4,096 (share.ts:29-33). |
+| trend-decomposition | budget-split | pass | rewritten (#567): the residual is fixed at 6, so it is its share that shrinks, 50% at the default to 3% at 192 (share.ts:29-33). |
+| two-tower-retrieval | budget-split | pass | rewritten (#567): request-time work no longer vanishes; it is fixed at 4 and holds 2% at 160 (share.ts:29-33). |
+| vanishing-gradient | budget-split | pass | rewritten (#567): the trainable layers are fixed at 20, so it is their share that shrinks, 83% at the default 4 to 6% at 300; no position in the stack is drawn (share.ts:29-33). The exponential is the gradient's and is not drawn; the share falls as 20 / (attenuated + 20). |
+| variational-autoencoder | budget-split | pass | rewritten (#567): the slider is named as the KL term it is, and no KL weight is named; raising it is no longer said to pull the latent toward the prior; the KL share runs 17% at the default 8 to 83% at 200 (share.ts:7-11, 29-33). |
 | video-generation | budget-split | pass |  |
-| video-understanding | budget-split | pass | Borderline: the slider is `fast_pathway`, the pathway's compute, rather than the temporal sampling the caption names. Motion taking the budget is drawn, 85% at the top. |
-| vision-language-action | budget-split | pass |  |
+| video-understanding | budget-split | pass | rewritten (#567): "take the budget" is now "most of"; motion runs 11% at the default 5 to 85% at 220 against a fixed 40 (share.ts:29-33). The slider is `fast_pathway`, named by its cause, the temporal sampling, beside what visibly moves. |
+| vision-language-action | budget-split | pass | rewritten (#567): the robot data is fixed at 6, so it is its share that shrinks, 20% at the default 24 to 2% at 256 (share.ts:29-33). |
 | vision-language-model | budget-split | pass |  |
-| vocoder | budget-split | pass |  |
+| vocoder | budget-split | pass | rewritten (#567): the sequential samples are fixed at 6 and no longer vanish; their share falls from 50% at the default to 6% at 96 (share.ts:29-33). |
 | voice-conversion | budget-split | pass |  |
 | weak-to-strong-generalization | budget-split | pass |  |
+| weight-averaging | budget-split | pass | rewritten (#567): the rest is now a fixed twenty for scale, not a single final checkpoint; the window's share runs 23% at the default 6 to 92% at 240 (share.ts:29-33). |
 | word-embedding | budget-split | pass |  |
 | word-error-rate | budget-split | pass |  |
 | world-model | budget-split | pass |  |
-| zero-redundancy-optimizer | budget-split | pass | Borderline: "the shared portion" is neither of the caption's names for the two segments. Read as what stays replicated it does shrink, to 11% at 64 workers, but read as the sharded part it grows, to 89% (share.ts:29-33). |
+| zero-redundancy-optimizer | budget-split | pass | rewritten (#567): the replicated part is fixed at 8, so its share shrinks to 11% at 64 workers, not toward nothing (share.ts:29-33). |

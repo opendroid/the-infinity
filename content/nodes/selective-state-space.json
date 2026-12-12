@@ -28,7 +28,7 @@
         "step": 6
       }
     ],
-    "caption": "Tokens the selection keeps in state against tokens it lets pass, in tokens. Drag the retention up to watch the state fill with everything — which is the behaviour selectivity exists to avoid."
+    "caption": "Tokens the selection keeps in state against tokens it lets pass, in tokens. Drag the retention up to watch the state fill with nearly everything — what selectivity exists to avoid."
   },
   "edges": {
     "requires": [

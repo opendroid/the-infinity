@@ -28,7 +28,7 @@
         "step": 10
       }
     ],
-    "caption": "Checkpoints inside the averaging window, against the single final one you would otherwise ship, in checkpoints. Drag the window up to watch it dominate — the gain saturates long before the bar does, because successive iterates are correlated rather than independent."
+    "caption": "Checkpoints inside the averaging window, against a fixed twenty for scale, in checkpoints. Drag the window up to watch it dominate — the gain saturates long before the bar does, because successive iterates are correlated rather than independent."
   },
   "edges": {
     "requires": [

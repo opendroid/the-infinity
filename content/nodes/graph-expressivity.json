@@ -28,7 +28,7 @@
         "step": 12
       }
     ],
-    "caption": "Graph pairs the architecture can tell apart against pairs it provably cannot, in pairs. Drag the expressivity up to watch the blind spot shrink — it does not reach zero, and the remainder is not a training problem."
+    "caption": "Graph pairs the architecture can tell apart against pairs it provably cannot, in pairs. Drag the expressivity up to watch the blind spot's share shrink — never to zero; the remainder is not a training problem."
   },
   "edges": {
     "requires": [

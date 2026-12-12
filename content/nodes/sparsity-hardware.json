@@ -28,7 +28,7 @@
         "step": 4
       }
     ],
-    "caption": "Weights the hardware skips, against the weights it must multiply, in weights. Drag the model's sparsity up and watch the bar stop at half — the two-of-four pattern fixes the skipped fraction, so a 90%-zero model runs no faster than a 50%-zero one."
+    "caption": "Weights the hardware skips, against a hundred it must multiply. Drag the skipped weights to the slider's end, where the bar reads half — the two-of-four pattern caps the skipped fraction, so a 90%-zero model runs no faster than a 50%-zero one."
   },
   "edges": {
     "requires": [

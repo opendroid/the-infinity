@@ -28,7 +28,7 @@
         "step": 4
       }
     ],
-    "caption": "Expressiveness bought by stacking invertible couplings against the expressiveness invertibility costs, in equal units. Drag the depth up to watch the stack recover what the constraint took — a flow buys with layers what other architectures get for free."
+    "caption": "Expressiveness bought by stacking invertible couplings against the expressiveness invertibility costs, in equal units. Drag the depth up to watch the stack outweigh what the constraint took — a flow buys with layers what other designs get free."
   },
   "edges": {
     "requires": [

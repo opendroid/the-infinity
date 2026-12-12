@@ -28,7 +28,7 @@
         "step": 8
       }
     ],
-    "caption": "Knowledge coming from web pretraining against knowledge that must come from robot data, in equal units. Drag the pretraining up to watch the scarce half shrink — it is scarce by orders of magnitude, which is the whole design."
+    "caption": "Knowledge coming from web pretraining against knowledge that must come from robot data, in equal units. Drag the pretraining up to watch robot data's share shrink — it is scarce by orders of magnitude, the whole design."
   },
   "edges": {
     "requires": [

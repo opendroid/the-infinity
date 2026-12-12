@@ -28,7 +28,7 @@
         "step": 1
       }
     ],
-    "caption": "Inference an ensemble pays on every query, against the single forward pass a merge costs, in models. Drag the member count up to watch the ensemble's recurring cost take everything — the merge's bar never moves, which is the entire argument for it."
+    "caption": "Inference an ensemble pays on every query, against the single forward pass a merge costs, in models. Drag the member count up to watch the ensemble's recurring cost take the bar — the merge's cost stays one pass, the entire argument for it."
   },
   "edges": {
     "requires": [

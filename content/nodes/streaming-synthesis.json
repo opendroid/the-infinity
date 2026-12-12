@@ -28,7 +28,7 @@
         "step": 4
       }
     ],
-    "caption": "Text units synthesised per chunk against the unit that must arrive before audio starts, in units. Drag the chunk up to watch prosody improve and the first sound arrive later — the placement of the boundary matters more than its size."
+    "caption": "Text units synthesised per chunk, against a fixed four for scale, in units. Drag the chunk up to watch prosody improve and the first sound arrive later — the placement of the boundary matters more than its size."
   },
   "edges": {
     "requires": [

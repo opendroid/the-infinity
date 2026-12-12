@@ -28,7 +28,7 @@
         "step": 10
       }
     ],
-    "caption": "Training documents rearranged into prefix–suffix–middle order, against the ones left in reading order, in documents. Drag the rate up to watch infilling take the corpus — and note the reported result, which is that left-to-right ability holds at the rates people actually use."
+    "caption": "Training documents rearranged into prefix–suffix–middle order, against a hundred in reading order. Drag the rate up to watch infilling reach three quarters — and note the reported result, which is that left-to-right ability holds at the rates people actually use."
   },
   "edges": {
     "requires": [

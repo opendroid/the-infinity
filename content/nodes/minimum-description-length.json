@@ -28,7 +28,7 @@
         "step": 8
       }
     ],
-    "caption": "Bits spent describing the model against the bits it then saves on the data, in bits. Drag the model description up to watch it consume the saving it was bought for."
+    "caption": "Bits spent describing the model against the bits it then saves on the data, in bits. Drag the model description up to watch it outgrow the saving it was bought for."
   },
   "edges": {
     "requires": [

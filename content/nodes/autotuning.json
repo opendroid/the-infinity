@@ -28,7 +28,7 @@
         "step": 4
       }
     ],
-    "caption": "Configurations measured against the one that ships, in candidates. Drag the search up to watch compile time become the cost — every one of these is a real kernel run on real hardware."
+    "caption": "Configurations measured, against eight for scale, in candidates. Drag the search up to watch compile time become the cost — every one of these is a real kernel run on real hardware."
   },
   "edges": {
     "requires": [

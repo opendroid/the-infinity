@@ -28,7 +28,7 @@
         "step": 4
       }
     ],
-    "caption": "Task ability that arrives without in-language labels against the ability that still needs them, in equal units. Drag the transfer up to watch the labelled requirement shrink — it shrinks furthest for languages closest to the source."
+    "caption": "Task ability that arrives without in-language labels against the ability that still needs them, in equal units. Drag the transfer up to watch the labelled requirement's share shrink — furthest for languages closest to the source."
   },
   "edges": {
     "requires": [

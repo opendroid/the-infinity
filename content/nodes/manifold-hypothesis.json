@@ -28,7 +28,7 @@
         "step": 1
       }
     ],
-    "caption": "The intrinsic dimension of a dataset against the ambient dimensions it is stored in, both as dimensions. Drag the intrinsic size to watch how little of the space the data actually occupies."
+    "caption": "Intrinsic dimensions of a dataset against 760 ambient ones it leaves empty. Drag the intrinsic size to watch how little of the bar the data needs: a twentieth at the default."
   },
   "edges": {
     "requires": [],

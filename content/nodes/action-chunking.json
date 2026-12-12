@@ -28,7 +28,7 @@
         "step": 4
       }
     ],
-    "caption": "Steps executed per decision against the decision that produced them, in steps. Drag the chunk up to watch decisions become rare — and the robot's ability to react to anything inside a chunk disappear with them."
+    "caption": "Steps a chunk executes, against a fixed six for scale, in steps. Drag the chunk up to watch decisions become rare — and the robot's ability to react to anything inside a chunk disappear with them."
   },
   "edges": {
     "requires": [

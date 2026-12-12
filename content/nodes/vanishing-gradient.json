@@ -28,7 +28,7 @@
         "step": 20
       }
     ],
-    "caption": "Depth over which the gradient has effectively vanished, against the layers still receiving a usable signal, in layers. Drag the attenuated depth up to watch the trainable part shrink to the top of the stack — the collapse is exponential in depth, not linear."
+    "caption": "Depth over which the gradient has effectively vanished, against the layers still receiving a usable signal, in layers. Drag the attenuated depth up to watch the trainable share shrink — the collapse is exponential in depth, not linear."
   },
   "edges": {
     "requires": [

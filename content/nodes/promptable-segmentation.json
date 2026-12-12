@@ -28,7 +28,7 @@
         "step": 30
       }
     ],
-    "caption": "Compute in the per-click decoder, against the image encoder that runs once, in equal units. Drag the number of clicks up to watch the encoder's share fall away — it takes a great many before it does, which is exactly why interaction is cheap."
+    "caption": "Compute in the per-click decoder, against the image encoder that runs once, in equal units. Drag the number of clicks up to watch the encoder's share fall — it takes about two hundred to reach half, which is why interaction is cheap."
   },
   "edges": {
     "requires": [

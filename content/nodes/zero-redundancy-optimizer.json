@@ -28,7 +28,7 @@
         "step": 1
       }
     ],
-    "caption": "Share of per-worker memory removed by sharding against what stays replicated. Drag the worker count to watch the shared portion shrink toward nothing."
+    "caption": "Share of per-worker memory removed by sharding against what stays replicated. Drag the worker count up to watch the replicated share fall to a ninth."
   },
   "edges": {
     "requires": [

@@ -28,7 +28,7 @@
         "step": 4
       }
     ],
-    "caption": "Steps a single option runs for against the decision that launched it, in steps. Drag the option length up to watch the high level decide less often — which shortens credit assignment and hands more of the behaviour to a policy it cannot see inside."
+    "caption": "Steps one option runs for, against a fixed eight for scale, in steps. Drag the option length up to watch the high level decide less often — which shortens credit assignment and hands more of the behaviour to a policy it cannot see inside."
   },
   "edges": {
     "requires": [

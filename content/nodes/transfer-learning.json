@@ -28,7 +28,7 @@
         "step": 10
       }
     ],
-    "caption": "Layers kept from the source task, against the layers the target retrains, in layers. Drag the frozen count up to watch the target task supply less and less — which is right when its data is scarce and wrong when the two tasks disagree, and the source's accuracy does not tell you which."
+    "caption": "Layers kept from the source task, against the layers the target retrains, in layers. Drag the frozen count up to watch the target task's share fall — which is right when its data is scarce and wrong when the tasks disagree, and the source's accuracy does not tell you which."
   },
   "edges": {
     "requires": [

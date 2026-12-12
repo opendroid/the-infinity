@@ -28,7 +28,7 @@
         "step": 4
       }
     ],
-    "caption": "Function evaluations spent integrating the path against the single evaluation a perfectly straight path would need, in evaluations. Drag the steps up to watch the cost of curvature — straightening the path is how it comes back down."
+    "caption": "Function evaluations spent integrating the path, against a fixed six for scale, in evaluations. Drag the steps up to watch the cost of curvature — straightening the path is how it comes back down."
   },
   "edges": {
     "requires": [

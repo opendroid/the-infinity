@@ -28,7 +28,7 @@
         "step": 100
       }
     ],
-    "caption": "Context held by reflections on past attempts against the task itself, in tokens. Drag the reflection budget to watch the notes crowd out the work."
+    "caption": "Context held by reflections on past attempts against the task itself, in tokens. Drag the reflection budget up to watch the notes take most of it."
   },
   "edges": {
     "requires": [

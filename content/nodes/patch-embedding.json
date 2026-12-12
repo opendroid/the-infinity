@@ -28,7 +28,7 @@
         "step": 49
       }
     ],
-    "caption": "Sequence length one image produces, against the rest of an attention budget. Drag the token count to watch a smaller patch crowd out everything else."
+    "caption": "Tokens one image produces against 1,852 for the rest of the context. Drag the count up, as a smaller patch would, to see the image pass three fifths."
   },
   "edges": {
     "requires": [

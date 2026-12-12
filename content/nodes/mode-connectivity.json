@@ -28,7 +28,7 @@
         "step": 4
       }
     ],
-    "caption": "Barrier removed by curving the path against the barrier a straight line leaves, in equal units. Drag the curvature up to watch the wall between two solutions disappear — it was never a wall, only a bad route."
+    "caption": "Barrier removed by curving the path against the barrier a straight line leaves, in equal units. Drag the curvature up to watch the removed barrier take most of the bar — it was never a wall, only a bad route."
   },
   "edges": {
     "requires": [
