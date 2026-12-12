@@ -55,7 +55,7 @@
     {
       "kind": "read",
       "scope": "concept",
-      "title": "Residual Networks (ResNet) and ResNeXt",
+      "title": "Residual Networks",
       "author": "Zhang, Lipton, Li & Smola",
       "url": "https://d2l.ai/chapter_convolutional-modern/resnet.html"
     },

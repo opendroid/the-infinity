@@ -59,7 +59,7 @@
     {
       "kind": "read",
       "scope": "concept",
-      "title": "Sequence-to-Sequence Learning for Machine Translation",
+      "title": "Sequence-to-Sequence Learning",
       "author": "Zhang, Lipton, Li & Smola",
       "url": "https://d2l.ai/chapter_recurrent-modern/seq2seq.html"
     },

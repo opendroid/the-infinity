@@ -68,7 +68,7 @@
     {
       "kind": "read",
       "scope": "domain",
-      "title": "Machine Translation and the Dataset",
+      "title": "Sequence-to-Sequence Learning",
       "author": "Zhang, Lipton, Li & Smola",
       "url": "https://d2l.ai/chapter_recurrent-modern/machine-translation-and-dataset.html"
     }

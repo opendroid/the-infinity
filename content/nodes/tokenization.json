@@ -51,7 +51,7 @@
     {
       "kind": "read",
       "scope": "concept",
-      "title": "Converting Raw Text into Sequence Data",
+      "title": "From Text to Tokens",
       "author": "Zhang, Lipton, Li & Smola",
       "url": "https://d2l.ai/chapter_recurrent-neural-networks/text-sequence.html"
     }

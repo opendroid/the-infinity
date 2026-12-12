@@ -60,7 +60,7 @@
     {
       "kind": "read",
       "scope": "concept",
-      "title": "Minibatch Stochastic Gradient Descent",
+      "title": "Stochastic and Minibatch Gradient Descent",
       "author": "Zhang, Lipton, Li & Smola",
       "url": "https://d2l.ai/chapter_optimization/minibatch-sgd.html"
     },
