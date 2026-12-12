@@ -28,7 +28,7 @@
         "step": 20
       }
     ],
-    "caption": "Requests that escalate to the expensive model, against the ones the cheap one settles, in requests. Drag the escalation rate up to watch the cheap share, and the saving, shrink — past a crossing set by the price ratio the cascade costs more than the expensive model alone, having paid for both."
+    "caption": "Requests that escalate to the expensive model, against the ones the cheap one settles, in requests. Drag the escalation rate up to watch the cheaply settled share shrink — past a crossing set by the price ratio the cascade costs more than the expensive model alone, having paid for both."
   },
   "edges": {
     "requires": [

@@ -28,7 +28,7 @@
         "step": 10
       }
     ],
-    "caption": "Errors that remain because the model's best sequence is bad, against forty from the search missing it, in errors. Drag the model errors up to watch them dominate — a wider beam cuts only the search's forty, so it stops hiding what was wrong rather than fixing it."
+    "caption": "Errors that remain because the model's best sequence is bad, against forty from the search missing it, in errors. Drag the model errors up to watch them dominate — once they do, no beam width fixes the output; it only stops hiding what was wrong."
   },
   "edges": {
     "requires": [

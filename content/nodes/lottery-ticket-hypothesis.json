@@ -28,7 +28,7 @@
         "step": 8
       }
     ],
-    "caption": "The winning subnetwork, against a fixed 24 for scale, in equal units. Drag the ticket size up — the surprise is how far left it can sit and still match the full network."
+    "caption": "The winning subnetwork, against 24 for scale. Drag the ticket size up to watch it take most of the bar — the surprise is how far left it can sit and still match the full network."
   },
   "edges": {
     "requires": [

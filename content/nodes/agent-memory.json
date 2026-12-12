@@ -28,7 +28,7 @@
         "step": 500
       }
     ],
-    "caption": "Context held by past steps against 2,000 tokens for the current one. Drag the history up to watch that share fall to a sliver."
+    "caption": "Context held by past steps against 2,000 tokens for the current one. Drag the history up to watch the current step's share shrink."
   },
   "edges": {
     "requires": [

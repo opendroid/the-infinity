@@ -28,7 +28,7 @@
         "step": 49
       }
     ],
-    "caption": "Tokens one image produces against 1,852 for the rest of the context. Drag the count up, as a smaller patch would, to watch the image near two thirds."
+    "caption": "Tokens one image produces against 1,852 for the rest of the context. Drag the count up, as a smaller patch would, to see the image pass three fifths."
   },
   "edges": {
     "requires": [

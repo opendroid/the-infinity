@@ -28,7 +28,7 @@
         "step": 10
       }
     ],
-    "caption": "Minutes between a bad release starting and the previous model serving again, against the hour of good traffic around it. Drag the duration up: half the bar at one hour, four fifths at four — detection and the decision to act are most of it, not the revert."
+    "caption": "Minutes between a bad release starting and the previous model serving again, against the hour of good traffic around it. Drag the duration up: half the bar at one hour, four fifths at four hours — detection and the decision to act are most of it, not the revert."
   },
   "edges": {
     "requires": [
