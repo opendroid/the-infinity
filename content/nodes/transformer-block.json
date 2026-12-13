@@ -19,7 +19,7 @@
     "params": {
       "d_model": 512,
       "d_ff": 1024,
-      "share_rest": 2048
+      "share_rest": 1024
     },
     "param_controls": [
       {
@@ -29,7 +29,7 @@
         "step": 512
       }
     ],
-    "caption": "The feed-forward width d_ff against a fixed 2,048, four times the d_model shown. Drag d_ff up: half at that conventional width, two thirds at twice it."
+    "caption": "Feed-forward's share of the block's parameters: d_ff against attention's 1,024, twice d_model. Drag d_ff up: half at 1,024, two thirds at 4× d_model."
   },
   "edges": {
     "requires": [

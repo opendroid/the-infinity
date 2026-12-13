@@ -552,7 +552,7 @@ Flags by kind, as #560 raised them, all since rewritten:
 | feature-pyramid | budget-split | pass | rewritten (#567): the slider is named as the coarse pixels it is, and the bar stops only where the slider ends, at 33 of 100, which reads 25% (share.ts:29-33). |
 | feature-store | budget-split | pass |  |
 | federated-learning | budget-split | pass |  |
-| feed-forward-network | budget-split | pass | rewritten (#567): the caption no longer calls the bar the parameter split; d_ff against the fixed 2,048 reads 50% at 2,048 and 67% at 4,096 (share.ts:29-33). The engineer caption gives the true split and says where this bar reaches it. |
+| feed-forward-network | budget-split | pass | share_rest set to 1,024 (#607), so the bar is the parameter split again: d_ff against 1,024 (2·d_model) reads 33% at 512, 50% at 1,024, 67% at 2,048 and 80% at 4,096 (share.ts:29-33). The caption's half and two thirds are its 1,024 and 2,048; the engineer caption's 4/6 is the same 67%. |
 | feedback-loop | budget-split | pass |  |
 | few-shot-learning | budget-split | pass | rewritten (#567): the rest is now four queries, the share_rest the bar holds, not a single query; the support's share runs 50% at 4 to 97% at 128 (share.ts:29-33). |
 | fill-in-the-middle | budget-split | pass | rewritten (#567): "take the corpus" is now three quarters, which the top of the slider reads: 300 against a fixed 100 is 75% (share.ts:29-33). The slider is `fim_documents`, named by its cause, the rate, beside what visibly moves. |
@@ -772,7 +772,7 @@ Flags by kind, as #560 raised them, all since rewritten:
 | training-observability | budget-split | pass |  |
 | training-serving-skew | budget-split | pass |  |
 | transfer-learning | budget-split | pass | rewritten (#567): the retrained layers are fixed at 12, so it is their share that falls, 75% at the default 4 to 5% at 240 (share.ts:29-33). |
-| transformer-block | budget-split | pass | rewritten (#567): the caption no longer calls the bar the parameter split; d_ff against the fixed 2,048 reads 50% at 2,048 and 67% at 4,096 (share.ts:29-33). |
+| transformer-block | budget-split | pass | share_rest set to 1,024 (#607), so the bar is the parameter split again: d_ff against 1,024 (2·d_model) reads 33% at 512, 50% at 1,024, 67% at 2,048 and 80% at 4,096 (share.ts:29-33). The caption's half and two thirds are its 1,024 and 2,048, which the math body's two thirds at 4·d_model now agrees with. |
 | trend-decomposition | budget-split | pass | rewritten (#567): the residual is fixed at 6, so it is its share that shrinks, 50% at the default to 3% at 192 (share.ts:29-33). |
 | two-tower-retrieval | budget-split | pass | rewritten (#567): request-time work no longer vanishes; it is fixed at 4 and holds 2% at 160 (share.ts:29-33). |
 | vanishing-gradient | budget-split | pass | rewritten (#567): the trainable layers are fixed at 20, so it is their share that shrinks, 83% at the default 4 to 6% at 300; no position in the stack is drawn (share.ts:29-33). The exponential is the gradient's and is not drawn; the share falls as 20 / (attenuated + 20). |
