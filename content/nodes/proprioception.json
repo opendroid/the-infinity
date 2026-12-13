@@ -47,9 +47,9 @@
   },
   "citations": [
     {
-      "ref": "arXiv:2212.06817",
-      "title": "RT-1: Robotics Transformer for Real-World Control at Scale",
-      "url": "https://arxiv.org/abs/2212.06817"
+      "ref": "arXiv:2201.08117",
+      "title": "Learning robust perceptive locomotion for quadrupedal robots in the wild",
+      "url": "https://arxiv.org/abs/2201.08117"
     }
   ],
   "updated_at": "2026-08-18",

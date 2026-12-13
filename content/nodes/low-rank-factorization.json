@@ -47,9 +47,9 @@
   },
   "citations": [
     {
-      "ref": "arXiv:1902.09574",
-      "title": "The State of Sparsity in Deep Neural Networks",
-      "url": "https://arxiv.org/abs/1902.09574"
+      "ref": "arXiv:2207.00112",
+      "title": "Language model compression with weighted low-rank factorization",
+      "url": "https://arxiv.org/abs/2207.00112"
     }
   ],
   "updated_at": "2026-08-18",

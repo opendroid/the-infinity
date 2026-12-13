@@ -44,11 +44,6 @@
   },
   "citations": [
     {
-      "ref": "arXiv:2109.13916",
-      "title": "Unsolved Problems in ML Safety",
-      "url": "https://arxiv.org/abs/2109.13916"
-    },
-    {
       "ref": "arXiv:2403.07648",
       "title": "Characterization of Large Language Model Development in the Datacenter",
       "url": "https://arxiv.org/abs/2403.07648"

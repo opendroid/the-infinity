@@ -47,11 +47,6 @@
       "ref": "arXiv:2102.04664",
       "title": "CodeXGLUE: A Machine Learning Benchmark Dataset for Code Understanding and Generation",
       "url": "https://arxiv.org/abs/2102.04664"
-    },
-    {
-      "ref": "arXiv:2211.15533",
-      "title": "The Stack: 3 TB of permissively licensed source code",
-      "url": "https://arxiv.org/abs/2211.15533"
     }
   ],
   "updated_at": "2026-08-18",

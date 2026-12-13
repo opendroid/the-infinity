@@ -47,9 +47,9 @@
   },
   "citations": [
     {
-      "ref": "arXiv:1808.00177",
-      "title": "Learning Dexterous In-Hand Manipulation",
-      "url": "https://arxiv.org/abs/1808.00177"
+      "ref": "arXiv:1708.08611",
+      "title": "Safe Reinforcement Learning via Shielding",
+      "url": "https://arxiv.org/abs/1708.08611"
     }
   ],
   "updated_at": "2026-08-18",
