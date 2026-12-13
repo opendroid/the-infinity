@@ -50,11 +50,14 @@
       "ref": "arXiv:2309.06180",
       "title": "Efficient Memory Management for Large Language Model Serving with PagedAttention",
       "url": "https://arxiv.org/abs/2309.06180"
-    },
+    }
+  ],
+  "origin": [
     {
-      "ref": "arXiv:2403.02419",
-      "title": "Are More LLM Calls All You Need? Towards Scaling Laws of Compound Inference Systems",
-      "url": "https://arxiv.org/abs/2403.02419"
+      "ref": "Dean & Barroso 2013",
+      "title": "The Tail at Scale",
+      "venue": "Communications of the ACM 56(2)",
+      "doi": "10.1145/2408776.2408794"
     }
   ],
   "updated_at": "2026-08-18",

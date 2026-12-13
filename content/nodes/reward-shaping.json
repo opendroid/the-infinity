@@ -47,14 +47,21 @@
   },
   "citations": [
     {
-      "ref": "arXiv:1707.06347",
-      "title": "Proximal Policy Optimization Algorithms",
-      "url": "https://arxiv.org/abs/1707.06347"
-    },
-    {
       "ref": "arXiv:1506.02438",
       "title": "High-Dimensional Continuous Control Using Generalized Advantage Estimation",
       "url": "https://arxiv.org/abs/1506.02438"
+    },
+    {
+      "ref": "arXiv:2011.02669",
+      "title": "Learning to Utilize Shaping Rewards: A New Approach of Reward Shaping",
+      "url": "https://arxiv.org/abs/2011.02669"
+    }
+  ],
+  "origin": [
+    {
+      "ref": "Ng, Harada & Russell 1999",
+      "title": "Policy Invariance Under Reward Transformations: Theory and Application to Reward Shaping",
+      "venue": "ICML 1999"
     }
   ],
   "updated_at": "2026-08-18",

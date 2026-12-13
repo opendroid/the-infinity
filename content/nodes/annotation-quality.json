@@ -47,9 +47,14 @@
   },
   "citations": [
     {
-      "ref": "arXiv:2406.11794",
-      "title": "DataComp-LM: In search of the next generation of training sets for language models",
-      "url": "https://arxiv.org/abs/2406.11794"
+      "ref": "arXiv:2103.14749",
+      "title": "Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks",
+      "url": "https://arxiv.org/abs/2103.14749"
+    },
+    {
+      "ref": "arXiv:2110.05719",
+      "title": "Dealing with Disagreements: Looking Beyond the Majority Vote in Subjective Annotations",
+      "url": "https://arxiv.org/abs/2110.05719"
     }
   ],
   "updated_at": "2026-08-18",

@@ -47,9 +47,9 @@
   },
   "citations": [
     {
-      "ref": "arXiv:2003.11080",
-      "title": "XTREME: A Massively Multilingual Multi-task Benchmark for Evaluating Cross-lingual Generalization",
-      "url": "https://arxiv.org/abs/2003.11080"
+      "ref": "arXiv:2004.12376",
+      "title": "GLUECoS : An Evaluation Benchmark for Code-Switched NLP",
+      "url": "https://arxiv.org/abs/2004.12376"
     }
   ],
   "updated_at": "2026-08-18",

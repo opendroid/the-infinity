@@ -47,14 +47,14 @@
   },
   "citations": [
     {
-      "ref": "arXiv:2104.11178",
-      "title": "VATT: Transformers for Multimodal Self-Supervised Learning from Raw Video, Audio and Text",
-      "url": "https://arxiv.org/abs/2104.11178"
+      "ref": "arXiv:1905.12681",
+      "title": "What Makes Training Multi-Modal Classification Networks Hard?",
+      "url": "https://arxiv.org/abs/1905.12681"
     },
     {
-      "ref": "arXiv:2204.14198",
-      "title": "Flamingo: a Visual Language Model for Few-Shot Learning",
-      "url": "https://arxiv.org/abs/2204.14198"
+      "ref": "arXiv:2203.15332",
+      "title": "Balanced Multimodal Learning via On-the-fly Gradient Modulation",
+      "url": "https://arxiv.org/abs/2203.15332"
     }
   ],
   "updated_at": "2026-08-18",

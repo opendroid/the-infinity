@@ -47,14 +47,14 @@
   },
   "citations": [
     {
-      "ref": "arXiv:1409.0473",
-      "title": "Neural Machine Translation by Jointly Learning to Align and Translate",
-      "url": "https://arxiv.org/abs/1409.0473"
-    },
-    {
       "ref": "arXiv:2305.13971",
       "title": "Grammar-Constrained Decoding for Structured NLP Tasks without Finetuning",
       "url": "https://arxiv.org/abs/2305.13971"
+    },
+    {
+      "ref": "arXiv:1805.01052",
+      "title": "Constituency Parsing with a Self-Attentive Encoder",
+      "url": "https://arxiv.org/abs/1805.01052"
     }
   ],
   "updated_at": "2026-08-18",

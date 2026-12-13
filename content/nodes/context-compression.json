@@ -47,11 +47,6 @@
   },
   "citations": [
     {
-      "ref": "arXiv:2402.10171",
-      "title": "Data Engineering for Scaling Language Models to 128K Context",
-      "url": "https://arxiv.org/abs/2402.10171"
-    },
-    {
       "ref": "arXiv:2307.03172",
       "title": "Lost in the Middle: How Language Models Use Long Contexts",
       "url": "https://arxiv.org/abs/2307.03172"

@@ -48,14 +48,9 @@
   },
   "citations": [
     {
-      "ref": "arXiv:1206.6426",
-      "title": "A fast and simple algorithm for training neural probabilistic language models",
-      "url": "https://arxiv.org/abs/1206.6426"
-    },
-    {
-      "ref": "arXiv:1301.3781",
-      "title": "Efficient Estimation of Word Representations in Vector Space",
-      "url": "https://arxiv.org/abs/1301.3781"
+      "ref": "arXiv:1311.1189",
+      "title": "Statistical Inference in Hidden Markov Models using $k$-segment Constraints",
+      "url": "https://arxiv.org/abs/1311.1189"
     }
   ],
   "origin": [
